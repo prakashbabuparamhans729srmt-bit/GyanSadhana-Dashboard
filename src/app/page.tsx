@@ -10,10 +10,33 @@ import { AIAgent } from "@/components/ai/AIAgent";
 import { DASHBOARD_DATA } from "@/app/lib/dashboard-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Filter, Plus, Users, Microscope, BarChart3, Rocket, Home, GraduationCap, Settings, Bell, Calendar, User } from "lucide-react";
+import { Search, Filter, Plus, Users, Microscope, BarChart3, Rocket, Home, GraduationCap, Settings, Bell, Calendar, User, LogIn, LogOut } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
+import { collection } from "firebase/firestore";
+import { signOut } from "firebase/auth";
 
 export default function GyanSadhanaDashboard() {
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+  const db = useFirestore();
+
+  // Fetch real-time alerts from Firestore
+  const alertsQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return collection(db, "alerts");
+  }, [db]);
+  const { data: realTimeAlerts } = useCollection(alertsQuery);
+
+  const handleLogin = () => {
+    initiateAnonymousSignIn(auth);
+  };
+
+  const handleLogout = () => {
+    signOut(auth);
+  };
+
   return (
     <div className="flex min-h-screen bg-background text-foreground">
       {/* Sidebar - Navigation */}
@@ -41,16 +64,29 @@ export default function GyanSadhanaDashboard() {
             </div>
           </div>
           <div className="flex items-center gap-4">
+            {!user ? (
+              <Button variant="outline" size="sm" onClick={handleLogin} className="gap-2">
+                <LogIn className="h-4 w-4" />
+                लॉगिन
+              </Button>
+            ) : (
+              <Button variant="ghost" size="sm" onClick={handleLogout} className="gap-2 text-destructive hover:text-destructive">
+                <LogOut className="h-4 w-4" />
+                लॉगआउट
+              </Button>
+            )}
+            
             <Button variant="ghost" size="icon" className="relative">
               <Bell className="h-5 w-5" />
               <span className="absolute top-2 right-2 h-2 w-2 bg-red-500 rounded-full border-2 border-white" />
             </Button>
+            
             <div className="flex items-center gap-3 pl-4 border-l">
               <div className="text-right hidden sm:block">
-                <p className="text-xs font-bold leading-none">एडमिन पैनल</p>
-                <p className="text-[10px] text-muted-foreground">शिक्षा मंत्रालय</p>
+                <p className="text-xs font-bold leading-none">{user ? 'एडमिन' : 'अतिथि'}</p>
+                <p className="text-[10px] text-muted-foreground">{user ? 'सत्र सक्रिय' : 'शिक्षा मंत्रालय'}</p>
               </div>
-              <div className="h-9 w-9 bg-accent rounded-full flex items-center justify-center text-white">
+              <div className={`h-9 w-9 ${user ? 'bg-primary' : 'bg-accent'} rounded-full flex items-center justify-center text-white`}>
                 <User className="h-5 w-5" />
               </div>
             </div>
@@ -72,10 +108,12 @@ export default function GyanSadhanaDashboard() {
                 <Filter className="h-4 w-4" />
                 फ़िल्टर करें
               </Button>
-              <Button className="h-11 shadow-sm gap-2 bg-primary hover:bg-primary/90 whitespace-nowrap">
-                <Plus className="h-4 w-4" />
-                नया संस्थान
-              </Button>
+              {user && (
+                <Button className="h-11 shadow-sm gap-2 bg-primary hover:bg-primary/90 whitespace-nowrap">
+                  <Plus className="h-4 w-4" />
+                  नया संस्थान
+                </Button>
+              )}
             </div>
           </div>
 
@@ -166,9 +204,13 @@ export default function GyanSadhanaDashboard() {
               {/* AI Agent Section */}
               <AIAgent />
 
-              {/* Alerts Section */}
+              {/* Alerts Section - Merging Real and Mock Alerts */}
               <div className="p-6 rounded-xl border bg-white shadow-sm h-full">
-                <AlertsBanner alerts={DASHBOARD_DATA.criticalAlerts} />
+                <AlertsBanner 
+                  alerts={realTimeAlerts && realTimeAlerts.length > 0 
+                    ? realTimeAlerts.map(a => a.title + (a.type === 'Critical' ? ' 🔴' : a.type === 'Warning' ? ' 🟡' : '')) 
+                    : DASHBOARD_DATA.criticalAlerts} 
+                />
               </div>
 
               {/* Top Employers List */}
