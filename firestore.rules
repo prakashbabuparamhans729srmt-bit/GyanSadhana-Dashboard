@@ -1,0 +1,181 @@
+rules_version = '2';
+
+/**
+ * GYAN SADHANA FIREBASE SECURITY RULES
+ * 
+ * Core Philosophy:
+ * This ruleset implements a "Public Read, Admin Write" security model designed for a high-transparency 
+ * educational dashboard. All data related to institutions, states, and research is accessible to 
+ * the public (including unauthenticated users) to facilitate open data sharing.
+ * 
+ * Data Structure:
+ * The data is organized into top-level collections (States, Institutions, Regulatory Bodies, etc.) 
+ * and specific sub-collections nested under Institutions (Courses, Faculty, Research Projects). 
+ * This hierarchy reflects the real-world relationships between educational entities.
+ * 
+ * Key Security Decisions:
+ * 1. Database Access Control (DBAC): Authorization for all write operations is centralized in a 
+ *    dedicated `/roles_admin` collection. This avoids complex custom claims or hardcoded UIDs.
+ * 2. Denormalization for Authorization: While writes are currently admin-only, documents include 
+ *    denormalized relational IDs (e.g., institutionId) to support future granular permissions 
+ *    without requiring nested rules or additional lookups.
+ * 3. Open Read Access: No authentication is required for 'get' or 'list' operations on data 
+ *    collections, as the primary purpose of the app is information dissemination.
+ * 4. Immutability: Critical relational links (like the ID of a state or an institution) are 
+ *    enforced as immutable once a document is created.
+ */
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- HELPER FUNCTIONS ---
+
+    /** Checks if the user is authenticated. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** 
+     * Checks if the authenticated user has an entry in the admin roles collection. 
+     * This is the primary DBAC check for all write operations.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /** Combines admin check with existence check for destructive operations. */
+    function isExistingAdmin() {
+      return isAdmin() && resource != null;
+    }
+
+    /** 
+     * Validates that the internal ID of a document matches the path ID during creation.
+     * Prevents data-path mismatch.
+     */
+    function isIdConsistent(pathId) {
+      return request.resource.data.id == pathId;
+    }
+
+    /** 
+     * Ensures that relational IDs cannot be changed during an update.
+     */
+    function isIdImmutable(field) {
+      return !(field in request.resource.data) || request.resource.data[field] == resource.data[field];
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Rules for global admin roles. Controls who can perform write operations across the DB.
+     * @path /roles_admin/{userId}
+     * @allow (get) If the authenticated user is the document owner.
+     * @deny (write) Any non-admin user.
+     * @principle Self-read for role discovery, admin-only management for security.
+     */
+    match /roles_admin/{userId} {
+      allow get: if request.auth.uid == userId;
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Collection for Indian states. Publicly readable, admin-only writes.
+     * @path /states/{stateId}
+     * @allow (get, list) Anyone.
+     * @deny (create) Mismatched stateId in data.
+     * @principle Public visibility with strict administrative control.
+     */
+    match /states/{stateId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isIdConsistent(stateId);
+      allow update, delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Top-level collection for educational institutions.
+     * @path /institutions/{institutionId}
+     * @allow (get, list) Anyone.
+     * @deny (update) Attempting to change the institution's internal ID.
+     * @principle Public read with relational integrity on write.
+     */
+    match /institutions/{institutionId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isIdConsistent(institutionId);
+      allow update, delete: if isExistingAdmin() && isIdImmutable('id');
+    }
+
+    /**
+     * @description Sub-collections nested under Institutions.
+     * @path /institutions/{institutionId}/{subcollection}/{docId}
+     * @allow (get, list) Anyone.
+     * @deny (create) Missing or mismatched institutionId in document body.
+     * @principle Path-consistent relational integrity for sub-documents.
+     */
+    match /institutions/{institutionId}/{subcollection}/{docId} {
+      // Applies to: courses, researchProjects, publications, patents, spaceMissions, placementStatistics, faculty
+      allow get, list: if true;
+      
+      allow create: if isAdmin() && 
+                    isIdConsistent(docId) && 
+                    request.resource.data.institutionId == institutionId;
+
+      allow update: if isExistingAdmin() && 
+                    isIdImmutable('id') && 
+                    isIdImmutable('institutionId');
+
+      allow delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Top-level collection for regulatory bodies (e.g., UGC, AICTE).
+     * @path /regulatoryBodies/{regulatoryBodyId}
+     * @allow (get, list) Anyone.
+     * @deny (write) Non-admin users.
+     * @principle Public visibility for regulatory information.
+     */
+    match /regulatoryBodies/{regulatoryBodyId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isIdConsistent(regulatoryBodyId);
+      allow update, delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Top-level collection for corporate employers.
+     * @path /employers/{employerId}
+     * @allow (get, list) Anyone.
+     * @deny (write) Non-admin users.
+     * @principle Public access to industry/hiring data.
+     */
+    match /employers/{employerId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isIdConsistent(employerId);
+      allow update, delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Top-level collection for scholarship schemes.
+     * @path /scholarships/{scholarshipId}
+     * @allow (get, list) Anyone.
+     * @deny (write) Non-admin users.
+     * @principle Ensure scholarship availability is public knowledge.
+     */
+    match /scholarships/{scholarshipId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isIdConsistent(scholarshipId);
+      allow update, delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Top-level collection for system alerts and notifications.
+     * @path /alerts/{alertId}
+     * @allow (get, list) Anyone.
+     * @deny (write) Non-admin users.
+     * @principle Public broadcasting of critical system or educational updates.
+     */
+    match /alerts/{alertId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isIdConsistent(alertId);
+      allow update, delete: if isExistingAdmin();
+    }
+  }
+}

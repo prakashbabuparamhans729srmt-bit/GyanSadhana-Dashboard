@@ -1,0 +1,942 @@
+{
+  "entities": {
+    "Institution": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Institution",
+      "type": "object",
+      "description": "Represents a higher education institution, which can be a university, college, IIT, IIM, NIT, or a research-focused body like ISRO.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Institution entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Official name of the institution."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the institution and its mission."
+        },
+        "type": {
+          "type": "string",
+          "description": "Categorization of the institution (e.g., 'University', 'IIT', 'NIT', 'IIM', 'Research Body', 'College')."
+        },
+        "establishedYear": {
+          "type": "number",
+          "description": "The year the institution was established."
+        },
+        "websiteUrl": {
+          "type": "string",
+          "description": "Official website URL of the institution.",
+          "format": "uri"
+        },
+        "stateId": {
+          "type": "string",
+          "description": "Reference to the State entity where the institution is located. (Relationship: State 1:N Institution)"
+        },
+        "totalStudentsHigherEducation": {
+          "type": "number",
+          "description": "Total number of students enrolled in higher education at this institution."
+        },
+        "totalFaculty": {
+          "type": "number",
+          "description": "Total number of faculty members at this institution."
+        },
+        "latestPlacementPercentage": {
+          "type": "number",
+          "description": "Overall placement percentage for the most recent academic year, ranging from 0 to 100."
+        },
+        "averagePackageLakhs": {
+          "type": "number",
+          "description": "Average annual placement package in Lakhs INR for the most recent academic year."
+        },
+        "nirfRank": {
+          "type": "number",
+          "description": "National Institutional Ranking Framework (NIRF) rank for the latest reporting period."
+        },
+        "qsRank": {
+          "type": "number",
+          "description": "QS World University Rankings rank for the latest reporting period."
+        },
+        "timesHigherEducationRank": {
+          "type": "number",
+          "description": "Times Higher Education (THE) ranking for the latest reporting period."
+        },
+        "accreditationStatus": {
+          "type": "string",
+          "description": "Current accreditation status of the institution (e.g., 'UGC Approved', 'AICTE Approved', 'Approval Withdrawn', 'Not Applicable')."
+        },
+        "totalResearchProjects": {
+          "type": "number",
+          "description": "Aggregate count of research projects active or completed by the institution."
+        },
+        "patentsFiled": {
+          "type": "number",
+          "description": "Aggregate count of patents filed by the institution."
+        },
+        "papersPublished": {
+          "type": "number",
+          "description": "Aggregate count of research papers published by the institution."
+        },
+        "totalResearchFundingCrores": {
+          "type": "number",
+          "description": "Total funding (in Crores INR) received for research by the institution."
+        },
+        "womenStudentPercentage": {
+          "type": "number",
+          "description": "Percentage of women students enrolled at the institution, ranging from 0 to 100."
+        },
+        "foreignStudentCount": {
+          "type": "number",
+          "description": "Total number of foreign students enrolled at the institution."
+        },
+        "operationalStatus": {
+          "type": "string",
+          "description": "Current operational status of the institution (e.g., 'Active', 'Under Review', 'Closed')."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "type",
+        "establishedYear",
+        "stateId",
+        "totalStudentsHigherEducation",
+        "totalFaculty",
+        "accreditationStatus",
+        "operationalStatus"
+      ]
+    },
+    "State": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "State",
+      "type": "object",
+      "description": "Represents an Indian state for geographical and higher education reporting.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the State entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the state."
+        },
+        "gerPercentage": {
+          "type": "number",
+          "description": "Gross Enrollment Ratio (GER) for higher education in the state, ranging from 0 to 100."
+        },
+        "gerNationalAverageStatus": {
+          "type": "string",
+          "description": "Indicator showing how the state's GER compares to the national average ('🟢' - above, '🟡' - near, '🔴' - below)."
+        },
+        "totalInstitutionsCount": {
+          "type": "number",
+          "description": "Total count of higher education institutions in the state."
+        },
+        "totalStudentsCount": {
+          "type": "number",
+          "description": "Total count of higher education students in the state."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "gerPercentage",
+        "gerNationalAverageStatus",
+        "totalInstitutionsCount",
+        "totalStudentsCount"
+      ]
+    },
+    "Course": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Course",
+      "type": "object",
+      "description": "Represents an academic course or program offered by an institution.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Course entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the course or program."
+        },
+        "institutionId": {
+          "type": "string",
+          "description": "Reference to the Institution offering the course. (Relationship: Institution 1:N Course)"
+        },
+        "discipline": {
+          "type": "string",
+          "description": "Broad academic discipline of the course (e.g., 'Engineering', 'Management', 'Arts', 'Medical')."
+        },
+        "level": {
+          "type": "string",
+          "description": "Academic level of the course (e.g., 'Undergraduate', 'Postgraduate', 'Doctorate')."
+        },
+        "type": {
+          "type": "string",
+          "description": "Specific categorization of the course (e.g., 'Nursing', 'Pharmacy', 'Architecture', 'General Engineering')."
+        },
+        "studentCapacity": {
+          "type": "number",
+          "description": "Maximum student capacity for the course."
+        },
+        "admittedStudents": {
+          "type": "number",
+          "description": "Number of students admitted to the course in the current year."
+        },
+        "vacantSeats": {
+          "type": "number",
+          "description": "Number of vacant seats in the course for the current year."
+        },
+        "approvalCancellationYear": {
+          "type": "number",
+          "description": "The year the course's approval was cancelled by a regulatory body, if applicable."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "institutionId",
+        "discipline",
+        "level",
+        "type",
+        "studentCapacity",
+        "admittedStudents",
+        "vacantSeats"
+      ]
+    },
+    "RegulatoryBody": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RegulatoryBody",
+      "type": "object",
+      "description": "Represents a government or autonomous body responsible for regulating educational institutions (e.g., UGC, AICTE).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the RegulatoryBody entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the regulatory body (e.g., 'UGC', 'AICTE')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the body's role and scope."
+        },
+        "totalAccreditedInstitutions": {
+          "type": "number",
+          "description": "Total number of institutions currently accredited by this body."
+        },
+        "approvalsCancelledThisYear": {
+          "type": "number",
+          "description": "Number of institutional or course approvals cancelled by this body in the current year."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "totalAccreditedInstitutions",
+        "approvalsCancelledThisYear"
+      ]
+    },
+    "ResearchProject": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ResearchProject",
+      "type": "object",
+      "description": "Represents an individual research project undertaken by an institution.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ResearchProject entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the research project."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the project's objectives and scope."
+        },
+        "institutionId": {
+          "type": "string",
+          "description": "Reference to the Institution undertaking or hosting the project. (Relationship: Institution 1:N ResearchProject)"
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Planned start date of the project.",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "Planned or actual end date of the project.",
+          "format": "date"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the project (e.g., 'Active', 'Completed', 'Proposed', 'Cancelled')."
+        },
+        "fundingAmountCrores": {
+          "type": "number",
+          "description": "Total funding received for the project in Crores INR."
+        },
+        "sector": {
+          "type": "string",
+          "description": "The primary sector the research project belongs to (e.g., 'Space', 'Defense', 'Medical', 'Agriculture', 'Energy', 'IT', 'Other')."
+        },
+        "collaboratingInstitutionIds": {
+          "type": "array",
+          "description": "References to other Institutions collaborating on this project. (Relationship: Institution N:N ResearchProject)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "institutionId",
+        "startDate",
+        "status",
+        "fundingAmountCrores",
+        "sector"
+      ]
+    },
+    "Publication": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Publication",
+      "type": "object",
+      "description": "Represents a research paper, article, or other scholarly publication.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Publication entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the research paper or article."
+        },
+        "abstract": {
+          "type": "string",
+          "description": "A brief summary or abstract of the publication."
+        },
+        "publicationDate": {
+          "type": "string",
+          "description": "Date of publication.",
+          "format": "date"
+        },
+        "journalName": {
+          "type": "string",
+          "description": "Name of the journal or conference where it was published."
+        },
+        "url": {
+          "type": "string",
+          "description": "URL to the publication.",
+          "format": "uri"
+        },
+        "institutionId": {
+          "type": "string",
+          "description": "Reference to the primary Institution affiliated with the authors. (Relationship: Institution 1:N Publication)"
+        },
+        "researchProjectId": {
+          "type": "string",
+          "description": "Optional reference to the ResearchProject it is associated with. (Relationship: ResearchProject 1:N Publication)"
+        },
+        "authorFacultyIds": {
+          "type": "array",
+          "description": "References to Faculty members who authored the publication. (Relationship: Faculty N:N Publication)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "publicationDate",
+        "institutionId"
+      ]
+    },
+    "Patent": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Patent",
+      "type": "object",
+      "description": "Represents a filed or approved patent.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Patent entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the patent."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the patented innovation."
+        },
+        "filingDate": {
+          "type": "string",
+          "description": "Date the patent was filed.",
+          "format": "date"
+        },
+        "approvalDate": {
+          "type": "string",
+          "description": "Date the patent was approved, if applicable.",
+          "format": "date"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the patent (e.g., 'Filed', 'Approved', 'Rejected')."
+        },
+        "institutionId": {
+          "type": "string",
+          "description": "Reference to the Institution that filed the patent. (Relationship: Institution 1:N Patent)"
+        },
+        "researchProjectId": {
+          "type": "string",
+          "description": "Optional reference to the ResearchProject it originated from. (Relationship: ResearchProject 1:N Patent)"
+        },
+        "inventorFacultyIds": {
+          "type": "array",
+          "description": "References to Faculty members who are inventors on the patent. (Relationship: Faculty N:N Patent)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "filingDate",
+        "status",
+        "institutionId"
+      ]
+    },
+    "SpaceMission": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SpaceMission",
+      "type": "object",
+      "description": "Represents a space mission, typically conducted by a research institution like ISRO.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SpaceMission entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the mission (e.g., 'Gaganyaan', 'Chandrayaan-4')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the mission's objectives."
+        },
+        "institutionId": {
+          "type": "string",
+          "description": "Reference to the Institution (e.g., ISRO) conducting the mission. (Relationship: Institution 1:N SpaceMission)"
+        },
+        "missionType": {
+          "type": "string",
+          "description": "Type of mission (e.g., 'Lunar', 'Solar', 'Human Spaceflight', 'Earth Observation')."
+        },
+        "proposedLaunchDate": {
+          "type": "string",
+          "description": "Proposed launch date for the mission.",
+          "format": "date"
+        },
+        "actualLaunchDate": {
+          "type": "string",
+          "description": "Actual launch date for the mission.",
+          "format": "date"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the mission (e.g., 'Planned', 'Active', 'Successful', 'Failed', 'Partially Successful')."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "institutionId",
+        "missionType",
+        "status"
+      ]
+    },
+    "Employer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Employer",
+      "type": "object",
+      "description": "Represents a company or organization that hires students from educational institutions.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Employer entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the company."
+        },
+        "industry": {
+          "type": "string",
+          "description": "Industry sector of the employer (e.g., 'IT', 'Manufacturing', 'Consulting')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the employer."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "industry"
+      ]
+    },
+    "PlacementStatistic": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PlacementStatistic",
+      "type": "object",
+      "description": "Represents aggregated placement data for an institution in a specific academic year.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the placement statistic record."
+        },
+        "institutionId": {
+          "type": "string",
+          "description": "Reference to the Institution. (Relationship: Institution 1:N PlacementStatistic)"
+        },
+        "year": {
+          "type": "number",
+          "description": "The academic year for which these statistics apply."
+        },
+        "placementPercentage": {
+          "type": "number",
+          "description": "Overall percentage of students placed, ranging from 0 to 100."
+        },
+        "averagePackageLakhs": {
+          "type": "number",
+          "description": "Average annual package offered to placed students (in Lakhs INR)."
+        },
+        "studentsPlacedCount": {
+          "type": "number",
+          "description": "Total number of students placed from the institution in that year."
+        },
+        "topEmployerIds": {
+          "type": "array",
+          "description": "References to Employers that hired a significant number of students. (Relationship: Employer N:N PlacementStatistic)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "institutionGroupType": {
+          "type": "string",
+          "description": "Categorization of the institution for reporting purposes (e.g., 'IIT', 'NIT', 'IIM', 'Central Univ')."
+        }
+      },
+      "required": [
+        "id",
+        "institutionId",
+        "year",
+        "placementPercentage",
+        "studentsPlacedCount"
+      ]
+    },
+    "Scholarship": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Scholarship",
+      "type": "object",
+      "description": "Represents a scholarship scheme available to students.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the scholarship scheme."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the scholarship scheme."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the scholarship, including its purpose."
+        },
+        "provider": {
+          "type": "string",
+          "description": "Entity providing the scholarship (e.g., 'Government', 'Private', 'NGO')."
+        },
+        "eligibilityCriteria": {
+          "type": "string",
+          "description": "Criteria for scholarship eligibility."
+        },
+        "totalBeneficiariesCount": {
+          "type": "number",
+          "description": "Total number of students who have received this scholarship."
+        },
+        "amountPerStudent": {
+          "type": "number",
+          "description": "The typical amount awarded per student."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "provider",
+        "totalBeneficiariesCount"
+      ]
+    },
+    "Alert": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Alert",
+      "type": "object",
+      "description": "Represents an alert or notification displayed on the dashboard.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the alert."
+        },
+        "title": {
+          "type": "string",
+          "description": "A concise title for the alert."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed message of the alert."
+        },
+        "type": {
+          "type": "string",
+          "description": "Severity or category of the alert ('Critical', 'Warning', 'Information')."
+        },
+        "generatedDateTime": {
+          "type": "string",
+          "description": "Date and time the alert was generated.",
+          "format": "date-time"
+        },
+        "sourceEntityId": {
+          "type": "string",
+          "description": "Optional reference to the ID of the entity that triggered or is related to the alert (e.g., an Institution ID, a RegulatoryBody ID)."
+        },
+        "sourceEntityType": {
+          "type": "string",
+          "description": "Type of the source entity ('Institution', 'RegulatoryBody', 'State', 'SpaceMission')."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "type",
+        "generatedDateTime"
+      ]
+    },
+    "Faculty": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Faculty",
+      "type": "object",
+      "description": "Represents a faculty member at an educational institution.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the faculty member."
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the faculty member."
+        },
+        "institutionId": {
+          "type": "string",
+          "description": "Reference to the Institution where the faculty member is employed. (Relationship: Institution 1:N Faculty)"
+        },
+        "department": {
+          "type": "string",
+          "description": "The academic department of the faculty member."
+        },
+        "designation": {
+          "type": "string",
+          "description": "The faculty member's designation (e.g., 'Professor', 'Assistant Professor', 'Lecturer')."
+        },
+        "qualification": {
+          "type": "string",
+          "description": "Highest educational qualification of the faculty member."
+        },
+        "researchInterests": {
+          "type": "array",
+          "description": "An array of research interest tags or keywords for the faculty member.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "institutionId",
+        "department",
+        "designation"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/states/{stateId}",
+        "definition": {
+          "entityName": "State",
+          "schema": {
+            "$ref": "#/backend/entities/State"
+          },
+          "description": "Top-level collection for Indian states. This data is publicly readable and can only be written to by authenticated administrators.",
+          "params": [
+            {
+              "name": "stateId",
+              "description": "Unique identifier for the State entity."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/institutions/{institutionId}",
+        "definition": {
+          "entityName": "Institution",
+          "schema": {
+            "$ref": "#/backend/entities/Institution"
+          },
+          "description": "Top-level collection for higher education institutions. This data is publicly readable and can only be written to by authenticated administrators.",
+          "params": [
+            {
+              "name": "institutionId",
+              "description": "Unique identifier for the Institution entity."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/institutions/{institutionId}/courses/{courseId}",
+        "definition": {
+          "entityName": "Course",
+          "schema": {
+            "$ref": "#/backend/entities/Course"
+          },
+          "description": "Subcollection for academic courses offered by a specific institution. Includes denormalized 'institutionId' for authorization independence. Publicly readable, admin-only write.",
+          "params": [
+            {
+              "name": "institutionId",
+              "description": "Unique identifier of the parent Institution."
+            },
+            {
+              "name": "courseId",
+              "description": "Unique identifier for the Course entity."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/regulatoryBodies/{regulatoryBodyId}",
+        "definition": {
+          "entityName": "RegulatoryBody",
+          "schema": {
+            "$ref": "#/backend/entities/RegulatoryBody"
+          },
+          "description": "Top-level collection for regulatory bodies. This data is publicly readable and can only be written to by authenticated administrators.",
+          "params": [
+            {
+              "name": "regulatoryBodyId",
+              "description": "Unique identifier for the RegulatoryBody entity."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/institutions/{institutionId}/researchProjects/{researchProjectId}",
+        "definition": {
+          "entityName": "ResearchProject",
+          "schema": {
+            "$ref": "#/backend/entities/ResearchProject"
+          },
+          "description": "Subcollection for research projects undertaken by an institution. Includes denormalized 'institutionId' for authorization independence. Publicly readable, admin-only write.",
+          "params": [
+            {
+              "name": "institutionId",
+              "description": "Unique identifier of the parent Institution."
+            },
+            {
+              "name": "researchProjectId",
+              "description": "Unique identifier for the ResearchProject entity."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/institutions/{institutionId}/publications/{publicationId}",
+        "definition": {
+          "entityName": "Publication",
+          "schema": {
+            "$ref": "#/backend/entities/Publication"
+          },
+          "description": "Subcollection for research publications associated with an institution. Includes denormalized 'institutionId' for authorization independence. Publicly readable, admin-only write.",
+          "params": [
+            {
+              "name": "institutionId",
+              "description": "Unique identifier of the parent Institution."
+            },
+            {
+              "name": "publicationId",
+              "description": "Unique identifier for the Publication entity."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/institutions/{institutionId}/patents/{patentId}",
+        "definition": {
+          "entityName": "Patent",
+          "schema": {
+            "$ref": "#/backend/entities/Patent"
+          },
+          "description": "Subcollection for patents filed by an institution. Includes denormalized 'institutionId' for authorization independence. Publicly readable, admin-only write.",
+          "params": [
+            {
+              "name": "institutionId",
+              "description": "Unique identifier of the parent Institution."
+            },
+            {
+              "name": "patentId",
+              "description": "Unique identifier for the Patent entity."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/institutions/{institutionId}/spaceMissions/{spaceMissionId}",
+        "definition": {
+          "entityName": "SpaceMission",
+          "schema": {
+            "$ref": "#/backend/entities/SpaceMission"
+          },
+          "description": "Subcollection for space missions conducted by a research institution (e.g., ISRO). Includes denormalized 'institutionId' for authorization independence. Publicly readable, admin-only write.",
+          "params": [
+            {
+              "name": "institutionId",
+              "description": "Unique identifier of the conducting Institution."
+            },
+            {
+              "name": "spaceMissionId",
+              "description": "Unique identifier for the SpaceMission entity."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/employers/{employerId}",
+        "definition": {
+          "entityName": "Employer",
+          "schema": {
+            "$ref": "#/backend/entities/Employer"
+          },
+          "description": "Top-level collection for employers. This data is publicly readable and can only be written to by authenticated administrators.",
+          "params": [
+            {
+              "name": "employerId",
+              "description": "Unique identifier for the Employer entity."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/institutions/{institutionId}/placementStatistics/{statisticId}",
+        "definition": {
+          "entityName": "PlacementStatistic",
+          "schema": {
+            "$ref": "#/backend/entities/PlacementStatistic"
+          },
+          "description": "Subcollection for placement statistics related to a specific institution. Includes denormalized 'institutionId' for authorization independence. Publicly readable, admin-only write.",
+          "params": [
+            {
+              "name": "institutionId",
+              "description": "Unique identifier of the parent Institution."
+            },
+            {
+              "name": "statisticId",
+              "description": "Unique identifier for the PlacementStatistic record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/scholarships/{scholarshipId}",
+        "definition": {
+          "entityName": "Scholarship",
+          "schema": {
+            "$ref": "#/backend/entities/Scholarship"
+          },
+          "description": "Top-level collection for scholarship schemes. This data is publicly readable and can only be written to by authenticated administrators.",
+          "params": [
+            {
+              "name": "scholarshipId",
+              "description": "Unique identifier for the Scholarship scheme."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/alerts/{alertId}",
+        "definition": {
+          "entityName": "Alert",
+          "schema": {
+            "$ref": "#/backend/entities/Alert"
+          },
+          "description": "Top-level collection for system-generated alerts and notifications. This data is publicly readable and can only be written to by authenticated administrators.",
+          "params": [
+            {
+              "name": "alertId",
+              "description": "Unique identifier for the Alert entity."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/institutions/{institutionId}/faculty/{facultyId}",
+        "definition": {
+          "entityName": "Faculty",
+          "schema": {
+            "$ref": "#/backend/entities/Faculty"
+          },
+          "description": "Subcollection for faculty members employed at an institution. Includes denormalized 'institutionId' for authorization independence. Publicly readable, admin-only write.",
+          "params": [
+            {
+              "name": "institutionId",
+              "description": "Unique identifier of the parent Institution."
+            },
+            {
+              "name": "facultyId",
+              "description": "Unique identifier for the Faculty member."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "UserRole",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Collection for storing administrator roles. Documents in this collection define which users have administrative privileges. Used for Database Access Control (DBAC). Only authenticated administrators can write to this collection, and authenticated users can read their own role.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user (from Firebase Authentication) who holds the admin role."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure for the \"Gyan Sadhana\" dashboard is designed to be highly secure, scalable, and debuggable, adhering strictly to the core design principles and strategy mandates. The primary access pattern for this application is public read access for all data entities, with write access exclusively reserved for authenticated administrators. This approach significantly simplifies security rules and enhances debuggability.\n\n**Authorization Independence (CRITICAL):**\nThis design achieves authorization independence by implementing a Database Access Control (DBAC) model for write operations. A dedicated collection, `/roles_admin/{userId}`, is used to store administrator roles. Any write attempt (create, update, delete) on any data collection will be authorized by checking the existence of `request.auth.uid` in this `/roles_admin` collection using `get()`. This is the *only* `get()` call needed for authorization, and it is performed on a static, top-level collection, thus avoiding hierarchical authorization dependencies within the main data collections. This prevents cascading `get()` calls, which are problematic for atomic operations like transactions and batches.\n\nFurthermore, for all nested collections (ee.g., `courses` under `institutions`), the parent `institutionId` is explicitly included in the document itself (denormalization) in addition to being part of the document's path. While the immediate use case for authorization is public read/admin write, this denormalization ensures that if granular, institution-specific write permissions were ever introduced (e.g., an 'institution_admin' role), the authorization context would be immediately available within the document, eliminating the need for `get()` calls to the parent document for authorization checks.\n\n**QAPs (Rules are not Filters):**\nAll core data collections (e.g., `/states`, `/institutions`, `/regulatoryBodies`, `/employers`, `/scholarships`, `/alerts`) and their nested subcollections (e.g., `/institutions/{institutionId}/courses`) are explicitly designed for **public read access**. This satisfies the QAPs mandate because `list` operations on any of these collections will return all accessible documents without the need for server-side filtering by security rules. Since all documents in these collections have a homogeneous security posture (publicly readable), clients can query these collections directly and receive unfiltered results, which is efficient and predictable. Write operations, as mentioned, are strictly controlled by the central `/roles_admin` collection, ensuring that only authorized administrators can modify data.\n\n**Structural Segregation & Clarity of Intent:**\nEach collection and subcollection (`/institutions/{institutionId}/courses`) is dedicated to a single entity type and shares a consistent security posture. This segregation makes the intent of access control explicit. Wildcards are descriptive (e.g., `{institutionId}`), improving debuggability. The hierarchical paths (e.g., `/institutions/{institutionId}/researchProjects`) clearly denote ownership and relationships, making data organization intuitive.\n\n**DBAC & Invariants:**\nAdministrator roles are stored in the database (`/roles_admin/{userId}`) rather than relying on custom claims, aligning with the DBAC principle. The structure supports invariants by ensuring that parent identifiers are explicitly present in child documents and paths, reinforcing data relationships and integrity."
+  }
+}
