@@ -12,44 +12,48 @@ import { AiDashboardSummaryInput } from "@/ai/flows/ai-dashboard-summary";
 export function InstitutionTable({ institutions }: { institutions: AiDashboardSummaryInput['topInstitutionsPerformance'] }) {
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "🟢": return "bg-green-100 text-green-700 border-green-200";
-      case "🟡": return "bg-yellow-100 text-yellow-700 border-yellow-200";
-      case "🔴": return "bg-red-100 text-red-700 border-red-200";
-      default: return "bg-gray-100 text-gray-700";
+      case "🟢": return "text-primary border-primary/30 bg-primary/5";
+      case "🟡": return "text-yellow-400 border-yellow-400/30 bg-yellow-400/5";
+      case "🔴": return "text-destructive border-destructive/30 bg-destructive/5";
+      default: return "text-gray-400";
     }
   };
 
   return (
-    <div className="rounded-xl border bg-card text-card-foreground shadow">
-      <div className="p-6 border-b">
-        <h3 className="text-lg font-bold font-headline">संस्थानवार विवरण (शीर्ष संस्थान)</h3>
+    <div className="rounded-xl border border-white/5 bg-[#161C21] shadow-2xl overflow-hidden">
+      <div className="p-6 border-b border-white/5 flex justify-between items-center">
+        <h3 className="text-lg font-bold font-headline text-white flex items-center gap-2">
+          <div className="h-2 w-2 bg-primary rounded-full glow-primary" />
+          संस्थान रिपोर्ट कार्ड
+        </h3>
+        <Badge variant="outline" className="border-primary/20 text-primary bg-primary/5">लाइव डेटा</Badge>
       </div>
       <Table>
         <TableHeader>
-          <TableRow className="bg-muted/50">
-            <TableHead className="font-bold">संस्थान</TableHead>
-            <TableHead className="font-bold">छात्र संख्या</TableHead>
-            <TableHead className="font-bold text-center">प्लेसमेंट (%)</TableHead>
-            <TableHead className="font-bold text-center">NIRF रैंक</TableHead>
-            <TableHead className="font-bold text-center">स्थिति</TableHead>
+          <TableRow className="border-white/5 bg-white/5 hover:bg-white/5">
+            <TableHead className="text-white font-bold py-4">संस्थान</TableHead>
+            <TableHead className="text-white font-bold">छात्र संख्या</TableHead>
+            <TableHead className="text-white font-bold text-center">प्लेसमेंट %</TableHead>
+            <TableHead className="text-white font-bold text-center">NIRF रैंक</TableHead>
+            <TableHead className="text-white font-bold text-center">स्थिति</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {institutions.map((inst, idx) => (
-            <TableRow key={idx}>
-              <TableCell className="font-medium">{inst.name}</TableCell>
-              <TableCell>{inst.students.toLocaleString()}</TableCell>
-              <TableCell className="text-center font-semibold">
-                {inst.placementPercent ? `${inst.placementPercent}%` : "N/A"}
+            <TableRow key={idx} className="border-white/5 hover:bg-primary/5 transition-colors group cursor-pointer">
+              <TableCell className="font-bold text-white/90 py-4 group-hover:text-primary transition-colors">{inst.name}</TableCell>
+              <TableCell className="text-muted-foreground">{inst.students.toLocaleString()}</TableCell>
+              <TableCell className="text-center">
+                <span className="text-primary font-bold">{inst.placementPercent ? `${inst.placementPercent}%` : "N/A"}</span>
               </TableCell>
               <TableCell className="text-center">
-                <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20">
-                  {inst.nirfRank || "-"}
+                <Badge variant="outline" className="border-white/10 text-white/70 group-hover:border-primary/40 group-hover:text-primary transition-colors">
+                  #{inst.nirfRank || "-"}
                 </Badge>
               </TableCell>
               <TableCell className="text-center">
-                <span className={`px-2 py-1 rounded-full text-xs font-bold border ${getStatusColor(inst.status)}`}>
-                  {inst.status === "🟢" ? "उत्कृष्ट" : inst.status === "🟡" ? "संतोषजनक" : "चिंताजनक"}
+                <span className={`px-3 py-1 rounded-full text-[10px] font-bold border uppercase tracking-widest ${getStatusColor(inst.status)}`}>
+                  {inst.status === "🟢" ? "TOP" : inst.status === "🟡" ? "MID" : "RISK"}
                 </span>
               </TableCell>
             </TableRow>

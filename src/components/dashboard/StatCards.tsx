@@ -7,52 +7,56 @@ export function StatCards({ data }: { data: AiDashboardSummaryInput['mainMetrics
     {
       title: "विश्वविद्यालय एवं संस्थान",
       value: data.totalInstitutions.toLocaleString(),
-      change: `${data.newInstitutions} नए`,
+      change: `${data.newInstitutions} न्यू`,
       icon: University,
-      color: "text-blue-600",
-      bgColor: "bg-blue-100",
+      color: "text-primary",
+      borderColor: "border-primary/20",
+      glow: "glow-primary",
     },
     {
-      title: "छात्र (उच्च शिक्षा)",
+      title: "कुल छात्र नामांकन",
       value: `${data.totalStudentsCrores} करोड़`,
-      change: `▲ ${data.studentGrowthYoY}% YoY`,
+      change: `▲ ${data.studentGrowthYoY}% वृद्धि`,
       icon: Users,
-      color: "text-green-600",
-      bgColor: "bg-green-100",
+      color: "text-primary",
+      borderColor: "border-primary/20",
+      glow: "glow-primary",
     },
     {
-      title: "शोध परियोजनाएं",
+      title: "एक्टिव शोध परियोजनाएं",
       value: data.totalResearchProjects.toLocaleString(),
       change: `▲ ${data.newResearchProjects} नई`,
       icon: Microscope,
-      color: "text-purple-600",
-      bgColor: "bg-purple-100",
+      color: "text-primary",
+      borderColor: "border-primary/20",
+      glow: "glow-primary",
     },
     {
-      title: "शोध पत्र प्रकाशित",
+      title: "प्रकाशित शोध पत्र",
       value: data.totalPublications.toLocaleString(),
-      change: `▲ ${data.publicationGrowthLastYear}% पिछले`,
+      change: `▲ ${data.publicationGrowthLastYear}% सालाना`,
       icon: FileText,
-      color: "text-orange-600",
-      bgColor: "bg-orange-100",
+      color: "text-primary",
+      borderColor: "border-primary/20",
+      glow: "glow-primary",
     },
   ];
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
       {cards.map((card, idx) => (
-        <Card key={idx} className="border-none shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+        <Card key={idx} className={`bg-[#161C21] border ${card.borderColor} shadow-2xl hover:translate-y-[-4px] transition-all duration-300`}>
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground mb-1">{card.title}</p>
-                <h3 className="text-2xl font-bold font-headline">{card.value}</h3>
+              <div className="space-y-1">
+                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{card.title}</p>
+                <h3 className="text-2xl font-bold font-headline text-white glow-text">{card.value}</h3>
               </div>
-              <div className={`${card.bgColor} p-2 rounded-lg`}>
+              <div className="bg-primary/10 p-2.5 rounded-xl border border-primary/20">
                 <card.icon className={`h-6 w-6 ${card.color}`} />
               </div>
             </div>
-            <div className="mt-4 flex items-center text-xs font-semibold text-green-600">
+            <div className="mt-4 flex items-center text-xs font-bold text-primary">
               <ArrowUp className="h-3 w-3 mr-1" />
               <span>{card.change}</span>
             </div>
