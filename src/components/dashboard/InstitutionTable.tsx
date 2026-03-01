@@ -1,4 +1,6 @@
 
+"use client";
+
 import {
   Table,
   TableBody,
@@ -15,7 +17,7 @@ export function InstitutionTable({ institutions }: { institutions: AiDashboardSu
     switch (status) {
       case "🟢": return "text-primary border-primary/30 bg-primary/5";
       case "🟡": return "text-yellow-400 border-yellow-400/30 bg-yellow-400/5";
-      case "🔴": return "text-destructive border-destructive/30 bg-destructive/5";
+      case "🔴": return "text-destructive border-destructive/30 bg-destructive/5 risk-bg";
       default: return "text-gray-400";
     }
   };
@@ -43,7 +45,7 @@ export function InstitutionTable({ institutions }: { institutions: AiDashboardSu
         </TableHeader>
         <TableBody>
           {institutions.map((inst, idx) => (
-            <TableRow key={idx} className="border-white/5 hover:bg-primary/5 transition-colors group cursor-pointer">
+            <TableRow key={idx} className={`border-white/5 hover:bg-primary/5 transition-colors group cursor-pointer ${inst.status === '🔴' ? 'risk-bg' : ''}`}>
               <TableCell className="font-bold text-white/90 py-4 group-hover:text-primary transition-colors">{inst.name}</TableCell>
               <TableCell className="text-center text-muted-foreground">{(inst as any).established || "-"}</TableCell>
               <TableCell className="text-center text-muted-foreground">{inst.students.toLocaleString()}</TableCell>

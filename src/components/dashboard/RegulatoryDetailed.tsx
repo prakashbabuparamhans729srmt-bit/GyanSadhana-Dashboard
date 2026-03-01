@@ -1,4 +1,6 @@
 
+"use client";
+
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DASHBOARD_DATA } from "@/app/lib/dashboard-data";
 import { ShieldCheck } from "lucide-react";
