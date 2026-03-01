@@ -1,4 +1,6 @@
 
+"use client";
+
 import { DASHBOARD_DATA } from "@/app/lib/dashboard-data";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Rocket, Timer, CheckCircle2, TrendingUp } from "lucide-react";
