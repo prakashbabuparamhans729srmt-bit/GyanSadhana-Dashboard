@@ -1,0 +1,111 @@
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DASHBOARD_DATA } from "@/app/lib/dashboard-data";
+import { FileBarChart, Users, Microscope, Globe, Wallet } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+export function SpecialReports() {
+  return (
+    <div className="space-y-8">
+      <Tabs defaultValue="ger" className="w-full">
+        <TabsList className="bg-[#161C21] border border-white/5 p-1 rounded-lg grid grid-cols-2 md:grid-cols-5 gap-1">
+          <TabsTrigger value="ger" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-bold">GER रिपोर्ट</TabsTrigger>
+          <TabsTrigger value="patents" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-bold">पेटेंट इतिहास</TabsTrigger>
+          <TabsTrigger value="women" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-bold">महिला नामांकन</TabsTrigger>
+          <TabsTrigger value="funding" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-bold">अनुसंधान फंडिंग</TabsTrigger>
+          <TabsTrigger value="foreign" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-bold">विदेशी छात्र</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="ger" className="mt-4">
+          <ReportTable 
+            icon={FileBarChart} 
+            title="सकल नामांकन अनुपात (GER) राज्य-वार" 
+            columns={["राज्य", "GER (%)", "राष्ट्रीय औसत"]}
+            data={DASHBOARD_DATA.gerReport.map(item => ({ col1: item.state, col2: `${item.ger}%`, col3: item.status }))}
+          />
+        </TabsContent>
+
+        <TabsContent value="patents" className="mt-4">
+          <ReportTable 
+            icon={Microscope} 
+            title="पेटेंट दाखिल एवं स्वीकृत (पिछले 5 वर्ष)" 
+            columns={["वर्ष", "दाखिल", "स्वीकृत", "अनुपात"]}
+            data={DASHBOARD_DATA.patentHistory.map(item => ({ col1: item.year, col2: item.filed.toLocaleString(), col3: item.approved.toLocaleString(), col4: item.ratio }))}
+          />
+        </TabsContent>
+
+        <TabsContent value="women" className="mt-4">
+          <ReportTable 
+            icon={Users} 
+            title="IIT/NIT में महिला छात्र प्रतिशत" 
+            columns={["संस्थान समूह", "महिला (%)", "लक्ष्य स्थिति"]}
+            data={DASHBOARD_DATA.womenEnrollment.map(item => ({ col1: item.group, col2: `${item.percent}%`, col3: item.status }))}
+          />
+        </TabsContent>
+
+        <TabsContent value="funding" className="mt-4">
+          <ReportTable 
+            icon={Wallet} 
+            title="क्षेत्रवार अनुसंधान फंडिंग वितरण" 
+            columns={["क्षेत्र", "फंडिंग (करोड़)", "हिस्सा (%)"]}
+            data={DASHBOARD_DATA.fundingSectors.map(item => ({ col1: item.sector, col2: `₹${item.amount.toLocaleString()}`, col3: `${item.percent}%` }))}
+          />
+        </TabsContent>
+
+        <TabsContent value="foreign" className="mt-4">
+          <ReportTable 
+            icon={Globe} 
+            title="विदेशी छात्र नामांकन (देश-वार)" 
+            columns={["देश", "छात्र संख्या", "लोकप्रिय संस्थान"]}
+            data={DASHBOARD_DATA.foreignStudents.map(item => ({ col1: item.country, col2: item.count.toLocaleString(), col3: item.inst }))}
+          />
+        </TabsContent>
+      </Tabs>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <QuickFeatureCard label="ड्रॉपआउट ट्रैकर" desc="पाठ्यक्रम-वार विश्लेषण" />
+        <QuickFeatureCard label="संकाय-छात्र अनुपात" desc="UGC मानक निगरानी" />
+        <QuickFeatureCard label="ऋण एवं छात्रवृत्ति" desc="वित्तीय सहायता ट्रैकर" />
+        <QuickFeatureCard label="प्रवेश परीक्षा परिणाम" desc="JEE/NEET विश्लेषण" />
+      </div>
+    </div>
+  );
+}
+
+function ReportTable({ icon: Icon, title, columns, data }: { icon: any, title: string, columns: string[], data: any[] }) {
+  return (
+    <div className="rounded-xl border border-white/5 bg-[#161C21] overflow-hidden">
+      <div className="p-4 bg-[#14181B] border-b border-white/5 flex items-center gap-3">
+        <Icon className="h-5 w-5 text-[#07F1D6]" />
+        <h4 className="font-bold text-sm text-white">{title}</h4>
+      </div>
+      <Table>
+        <TableHeader>
+          <TableRow className="bg-white/5 border-white/5">
+            {columns.map((col, i) => (
+              <TableHead key={i} className="text-xs font-bold text-white/70 py-3">{col}</TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {data.map((row, i) => (
+            <TableRow key={i} className="border-white/5 hover:bg-white/5">
+              <TableCell className="text-xs font-bold text-white/90">{row.col1}</TableCell>
+              <TableCell className="text-xs text-muted-foreground">{row.col2}</TableCell>
+              <TableCell className="text-xs text-muted-foreground">{row.col3}</TableCell>
+              {row.col4 && <TableCell className="text-xs text-[#07F1D6] font-bold">{row.col4}</TableCell>}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+function QuickFeatureCard({ label, desc }: { label: string, desc: string }) {
+  return (
+    <div className="p-4 rounded-xl border border-white/5 bg-[#161C21] hover:border-[#07F1D6]/30 transition-all cursor-pointer group">
+      <h5 className="text-xs font-bold text-white group-hover:text-[#07F1D6] transition-colors">{label}</h5>
+      <p className="text-[10px] text-muted-foreground mt-1">{desc}</p>
+    </div>
+  );
+}

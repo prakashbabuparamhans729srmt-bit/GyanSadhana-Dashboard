@@ -1,71 +1,82 @@
-import { AiDashboardSummaryInput } from "@/ai/flows/ai-dashboard-summary";
+import { DASHBOARD_DATA } from "@/app/lib/dashboard-data";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Rocket, CheckCircle2, AlertCircle, Timer } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Rocket, Timer, CheckCircle2, TrendingUp } from "lucide-react";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
 
-export function IsroMissions({ data }: { data: AiDashboardSummaryInput['isroMissionUpdates'] }) {
-  const missionItems = [
-    { name: "गगनयान", status: "प्रक्षेपण की तैयारी", icon: Rocket, color: "text-blue-500", progress: 85 },
-    { name: "चंद्रयान-4", status: "प्रस्तावित", icon: Timer, color: "text-orange-500", progress: 20 },
-    { name: "आदित्य L-1", status: "सफलतापूर्वक संचालित", icon: CheckCircle2, color: "text-green-500", progress: 100 },
-    { name: "शुक्र मिशन", status: "प्रस्तावित", icon: Timer, color: "text-purple-500", progress: 15 },
-  ];
+export function IsroMissions() {
+  const data = DASHBOARD_DATA.isroMissionUpdates;
 
   return (
-    <Card className="shadow-md">
-      <CardHeader className="border-b bg-muted/20">
-        <CardTitle className="text-lg font-bold font-headline flex items-center gap-2">
-          <Rocket className="h-5 w-5 text-primary" />
-          ISRO - अंतरिक्ष मिशन स्थिति
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="p-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-4">
-            <h4 className="text-sm font-bold text-muted-foreground uppercase tracking-wider">वर्तमान मिशन</h4>
-            {missionItems.map((mission, idx) => (
-              <div key={idx} className="flex items-center justify-between p-3 rounded-lg border bg-muted/5">
-                <div className="flex items-center gap-3">
-                  <mission.icon className={`h-5 w-5 ${mission.color}`} />
-                  <div>
-                    <p className="font-bold text-sm">{mission.name}</p>
-                    <p className="text-xs text-muted-foreground">{mission.status}</p>
-                  </div>
-                </div>
-                <Badge variant={mission.progress === 100 ? "default" : "secondary"} className="text-[10px]">
-                  {mission.progress}%
-                </Badge>
-              </div>
-            ))}
-          </div>
+    <div className="space-y-6">
+      <Card className="bg-[#161C21] border-[#07F1D6]/10 shadow-2xl overflow-hidden">
+        <CardHeader className="bg-[#14181B]/50 border-b border-white/5">
+          <CardTitle className="text-lg font-bold font-headline flex items-center gap-2 text-[#07F1D6]">
+            <TrendingUp className="h-5 w-5" />
+            पिछले 10 वर्षों में सफल ISRO मिशन
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="pt-6 h-[250px]">
+          <ChartContainer config={{ missions: { label: "सफल मिशन", color: "#07F1D6" } }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={data.tenYearSuccess}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
+                <XAxis dataKey="year" stroke="#ffffff50" fontSize={10} axisLine={false} tickLine={false} />
+                <YAxis stroke="#ffffff50" fontSize={10} axisLine={false} tickLine={false} />
+                <ChartTooltip content={<ChartTooltipContent />} />
+                <Line 
+                  type="monotone" 
+                  dataKey="missions" 
+                  stroke="#07F1D6" 
+                  strokeWidth={3} 
+                  dot={{ fill: '#07F1D6', r: 4 }}
+                  activeDot={{ r: 6, stroke: '#000', strokeWidth: 2 }} 
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+        </CardContent>
+      </Card>
 
-          <div className="space-y-4">
-            <h4 className="text-sm font-bold text-muted-foreground uppercase tracking-wider">लांच प्रदर्शन (इस वर्ष)</h4>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="p-4 rounded-xl border bg-primary/5 flex flex-col items-center text-center">
-                <span className="text-2xl font-bold text-primary">{data.launchesPlanned}</span>
-                <span className="text-xs font-medium text-muted-foreground">नियोजित</span>
-              </div>
-              <div className="p-4 rounded-xl border bg-green-50 flex flex-col items-center text-center">
-                <span className="text-2xl font-bold text-green-600">{data.launchesSuccessful}</span>
-                <span className="text-xs font-medium text-muted-foreground">सफल</span>
-              </div>
-              <div className="p-4 rounded-xl border bg-red-50 flex flex-col items-center text-center">
-                <span className="text-2xl font-bold text-red-600">{data.launchesFailed}</span>
-                <span className="text-xs font-medium text-muted-foreground">असफल</span>
-              </div>
-              <div className="p-4 rounded-xl border bg-yellow-50 flex flex-col items-center text-center">
-                <span className="text-2xl font-bold text-yellow-600">1</span>
-                <span className="text-xs font-medium text-muted-foreground">आंशिक सफल</span>
-              </div>
-            </div>
-            <div className="mt-4 p-3 rounded-lg bg-blue-50 border border-blue-100 flex items-start gap-2">
-              <AlertCircle className="h-4 w-4 text-blue-600 mt-0.5" />
-              <p className="text-xs text-blue-800 font-medium">गगनयान की मानव रहित परीक्षण उड़ान सफल रही।</p>
-            </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="p-6 rounded-xl border border-white/5 bg-[#161C21] space-y-4">
+          <h4 className="font-bold text-[#07F1D6] flex items-center gap-2 uppercase text-xs tracking-widest">वर्तमान मिशन स्थिति</h4>
+          <div className="space-y-3">
+            <MissionItem label="गगनयान" status={data.gaganyaan} />
+            <MissionItem label="चंद्रयान-4" status={data.chandrayaan4} />
+            <MissionItem label="आदित्य L-1" status={data.adityaL1} />
+            <MissionItem label="शुक्र मिशन" status={data.shukraMission} />
           </div>
         </div>
-      </CardContent>
-    </Card>
+        
+        <div className="p-6 rounded-xl border border-white/5 bg-[#161C21] space-y-4">
+          <h4 className="font-bold text-[#07F1D6] flex items-center gap-2 uppercase text-xs tracking-widest">उपग्रह प्रक्षेपण (इस वर्ष)</h4>
+          <div className="grid grid-cols-2 gap-3">
+            <LaunchStat label="नियोजित" value={data.launchesPlanned} color="text-white" />
+            <LaunchStat label="सफल" value={data.launchesSuccessful} color="text-primary" />
+            <LaunchStat label="आंशिक सफल" value={data.launchesPartial} color="text-yellow-400" />
+            <LaunchStat label="असफल" value={data.launchesFailed} color="text-destructive" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MissionItem({ label, status }: { label: string, status: string }) {
+  return (
+    <div className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/5 hover:border-[#07F1D6]/20 transition-all">
+      <span className="text-sm font-semibold">{label}</span>
+      <span className="text-xs font-bold text-muted-foreground">{status}</span>
+    </div>
+  );
+}
+
+function LaunchStat({ label, value, color }: { label: string, value: number, color: string }) {
+  return (
+    <div className="p-3 rounded-lg bg-black/40 border border-white/5 text-center">
+      <p className={`text-xl font-bold ${color}`}>{value}</p>
+      <p className="text-[10px] text-muted-foreground font-bold">{label}</p>
+    </div>
   );
 }
