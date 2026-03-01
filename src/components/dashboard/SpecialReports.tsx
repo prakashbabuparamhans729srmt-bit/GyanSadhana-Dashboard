@@ -1,9 +1,17 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DASHBOARD_DATA } from "@/app/lib/dashboard-data";
-import { FileBarChart, Users, Microscope, Globe, Wallet } from "lucide-react";
+import { FileBarChart, Users, Microscope, Globe, Wallet, TrendingDown, BookOpen, GraduationCap } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { toast } from "@/hooks/use-toast";
 
 export function SpecialReports() {
+  const handleAction = (name: string) => {
+    toast({
+      title: `⚡ ${name} एक्टिव मोड`,
+      description: "सिस्टम वर्तमान में इस रिपोर्ट को एनालाइज कर रहा है।",
+    });
+  };
+
   return (
     <div className="space-y-8">
       <Tabs defaultValue="ger" className="w-full">
@@ -61,11 +69,12 @@ export function SpecialReports() {
         </TabsContent>
       </Tabs>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <QuickFeatureCard label="ड्रॉपआउट ट्रैकर" desc="पाठ्यक्रम-वार विश्लेषण" />
-        <QuickFeatureCard label="संकाय-छात्र अनुपात" desc="UGC मानक निगरानी" />
-        <QuickFeatureCard label="ऋण एवं छात्रवृत्ति" desc="वित्तीय सहायता ट्रैकर" />
-        <QuickFeatureCard label="प्रवेश परीक्षा परिणाम" desc="JEE/NEET विश्लेषण" />
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+        <QuickFeatureCard icon={TrendingDown} label="ड्रॉपआउट ट्रैकर" desc="पाठ्यक्रम विश्लेषण" onClick={() => handleAction("ड्रॉपआउट ट्रैकर")} />
+        <QuickFeatureCard icon={Users} label="संकाय-छात्र अनुपात" desc="UGC मानक निगरानी" onClick={() => handleAction("संकाय-छात्र अनुपात")} />
+        <QuickFeatureCard icon={Wallet} label="ऋण एवं छात्रवृत्ति" desc="वित्तीय सहायता ट्रैकर" onClick={() => handleAction("ऋण एवं छात्रवृत्ति")} />
+        <QuickFeatureCard icon={BookOpen} label="रोजगार सूचकांक" desc="योग्यता सूचकांक" onClick={() => handleAction("रोजगार सूचकांक")} />
+        <QuickFeatureCard icon={GraduationCap} label="प्रवेश परीक्षा" desc="JEE/NEET विश्लेषण" onClick={() => handleAction("प्रवेश परीक्षा परिणाम")} />
       </div>
     </div>
   );
@@ -101,11 +110,12 @@ function ReportTable({ icon: Icon, title, columns, data }: { icon: any, title: s
   );
 }
 
-function QuickFeatureCard({ label, desc }: { label: string, desc: string }) {
+function QuickFeatureCard({ icon: Icon, label, desc, onClick }: { icon: any, label: string, desc: string, onClick: () => void }) {
   return (
-    <div className="p-4 rounded-xl border border-white/5 bg-[#161C21] hover:border-[#07F1D6]/30 transition-all cursor-pointer group">
-      <h5 className="text-xs font-bold text-white group-hover:text-[#07F1D6] transition-colors">{label}</h5>
-      <p className="text-[10px] text-muted-foreground mt-1">{desc}</p>
+    <div onClick={onClick} className="p-4 rounded-xl border border-white/5 bg-[#161C21] hover:border-[#07F1D6]/30 transition-all cursor-pointer group">
+      <Icon className="h-5 w-5 text-[#07F1D6] mb-2 group-hover:scale-110 transition-transform" />
+      <h5 className="text-[10px] font-black uppercase tracking-widest text-white group-hover:text-[#07F1D6] transition-colors">{label}</h5>
+      <p className="text-[8px] text-muted-foreground mt-1 uppercase tracking-wider">{desc}</p>
     </div>
   );
 }

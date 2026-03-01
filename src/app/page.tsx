@@ -10,14 +10,15 @@ import { PlacementAnalytics } from "@/components/dashboard/PlacementAnalytics";
 import { SpecialReports } from "@/components/dashboard/SpecialReports";
 import { AlertsBanner } from "@/components/dashboard/AlertsBanner";
 import { AIAgent } from "@/components/ai/AIAgent";
+import { InstitutionForm } from "@/components/dashboard/InstitutionForm";
 import { DASHBOARD_DATA } from "@/app/lib/dashboard-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { 
-  Search, Filter, Plus, Users, Microscope, BarChart3, Rocket, 
+  Search, Filter, Users, Microscope, BarChart3, Rocket, 
   Home, GraduationCap, Settings, Bell, Calendar, User, 
-  LogIn, LogOut, Menu, University, ShieldCheck, FileText, Globe, 
-  Zap, Info, TrendingUp as TrendingIcon
+  LogIn, LogOut, University, ShieldCheck, Globe, 
+  Zap, TrendingUp as TrendingIcon, Landmark
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
@@ -54,13 +55,14 @@ export default function GyanSadhanaDashboard() {
       <aside className="w-20 hidden lg:flex flex-col items-center py-8 bg-[#14181B] border-r border-[#07F1D6]/10 shrink-0 shadow-[4px_0_24px_rgba(0,0,0,0.5)]">
         <div className="mb-10 text-[#07F1D6] font-bold text-2xl font-headline tracking-tighter glow-text">GS</div>
         <nav className="flex flex-col gap-6">
-          <NavItem icon={Home} label="होम" active onClick={() => handleIconAction("डैशबोर्ड")} />
-          <NavItem icon={University} label="विश्वविद्यालय" onClick={() => handleIconAction("विश्वविद्यालय अनुभाग")} />
-          <NavItem icon={GraduationCap} label="IIT/NIT" onClick={() => handleIconAction("IIT/NIT अनुभाग")} />
-          <NavItem icon={Microscope} label="अनुसंधान" onClick={() => handleIconAction("अनुसंधान अनुभाग")} />
-          <NavItem icon={Rocket} label="ISRO मिशन" onClick={() => handleIconAction("ISRO मिशन अनुभाग")} />
-          <NavItem icon={ShieldCheck} label="UGC/AICTE" onClick={() => handleIconAction("नियामकीय अनुभाग")} />
-          <NavItem icon={BarChart3} label="रिपोर्ट्स" onClick={() => handleIconAction("रिपोर्ट्स अनुभाग")} />
+          <NavItem icon={Home} label="होम" active onClick={() => handleIconAction("होम")} />
+          <NavItem icon={University} label="विश्वविद्यालय" onClick={() => handleIconAction("विश्वविद्यालय")} />
+          <NavItem icon={GraduationCap} label="IIT/NIT" onClick={() => handleIconAction("IIT/NIT")} />
+          <NavItem icon={Landmark} label="IIM" onClick={() => handleIconAction("IIM")} />
+          <NavItem icon={Microscope} label="अनुसंधान" onClick={() => handleIconAction("अनुसंधान")} />
+          <NavItem icon={Rocket} label="ISRO मिशन" onClick={() => handleIconAction("ISRO मिशन")} />
+          <NavItem icon={ShieldCheck} label="UGC/AICTE" onClick={() => handleIconAction("नियामकीय")} />
+          <NavItem icon={BarChart3} label="रिपोर्ट्स" onClick={() => handleIconAction("रिपोर्ट्स")} />
           <NavItem icon={Settings} label="सेटिंग्स" onClick={() => handleIconAction("सेटिंग्स")} />
         </nav>
       </aside>
@@ -109,20 +111,15 @@ export default function GyanSadhanaDashboard() {
           <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
             <div className="relative w-full md:max-w-xl group">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-[#07F1D6] transition-colors" />
-              <Input 
-                className="pl-12 h-14 bg-[#161C21] border-white/5 focus-visible:ring-[#07F1D6]/40 text-[#FFFFFF] placeholder:text-[#FFFFFF]/30 rounded-2xl shadow-inner" 
+              <input 
+                className="w-full pl-12 h-14 bg-[#161C21] border border-white/5 focus:border-[#07F1D6]/40 text-[#FFFFFF] placeholder:text-[#FFFFFF]/30 rounded-2xl shadow-inner focus:outline-none transition-all" 
                 placeholder="संस्थान / विश्वविद्यालय / पाठ्यक्रम खोजें..." 
               />
             </div>
             <div className="flex items-center gap-3 w-full md:w-auto">
               <Button variant="outline" className="h-14 border-white/5 bg-[#161C21] hover:bg-[#07F1D6]/5 hover:border-[#07F1D6]/30 text-[#FFFFFF] gap-2 px-6 rounded-2xl transition-all" onClick={() => handleIconAction("फ़िल्टर")}>
-                <Filter className="h-4 w-4 text-[#07F1D6]" /> फ़िल्टर
+                <Filter className="h-4 w-4 text-[#07F1D6]" /> फ़िल्टर: ▼ सभी संस्थान
               </Button>
-              {user && (
-                <Button className="h-14 bg-[#07F1D6] text-black hover:bg-[#07F1D6]/90 glow-primary font-bold px-8 rounded-2xl transition-all" onClick={() => handleIconAction("नया संस्थान")}>
-                  <Plus className="h-4 w-4" /> नया संस्थान
-                </Button>
-              )}
             </div>
           </div>
 
@@ -170,7 +167,7 @@ export default function GyanSadhanaDashboard() {
                 <TabsContent value="geo" className="mt-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                   <div className="p-12 rounded-[2rem] border border-[#07F1D6]/10 bg-[#161C21] text-center space-y-8 shadow-2xl overflow-hidden relative group">
                     <div className="absolute inset-0 bg-[#07F1D6]/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-                    <Globe className="h-20 w-20 text-[#07F1D6] mx-auto animate-pulse glow-primary" onClick={() => handleIconAction("मैप इंटरैक्शन")} />
+                    <Globe className="h-20 w-20 text-[#07F1D6] mx-auto animate-pulse glow-primary cursor-pointer" onClick={() => handleIconAction("मैप इंटरैक्शन")} />
                     <h3 className="text-3xl font-bold font-headline text-[#FFFFFF] tracking-tight">भारत का शिक्षा मानचित्र (Interactive Map)</h3>
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
                       {DASHBOARD_DATA.stateWiseHighEducation.map((s, i) => (
@@ -187,7 +184,7 @@ export default function GyanSadhanaDashboard() {
 
               {/* Quick Action Grid */}
               <div className="grid grid-cols-2 md:grid-cols-5 gap-6 mt-8">
-                <ActionButton icon={Plus} label="नया संस्थान" onClick={() => handleIconAction("नया संस्थान जोड़ें")} />
+                <InstitutionForm />
                 <ActionButton icon={Users} label="छात्र डेटा" onClick={() => handleIconAction("छात्र डेटाबेस")} />
                 <ActionButton icon={Microscope} label="शोध परियोजना" onClick={() => handleIconAction("शोध परियोजना")} />
                 <ActionButton icon={TrendingIcon} label="रैंकिंग अपडेट" onClick={() => handleIconAction("रैंकिंग अपडेट")} />
@@ -270,25 +267,5 @@ function ActionButton({ icon: Icon, label, onClick }: { icon: any, label: string
       </div>
       <span className="text-[10px] font-black text-[#FFFFFF]/60 uppercase tracking-[0.15em] group-hover:text-[#07F1D6] transition-colors">{label}</span>
     </button>
-  );
-}
-
-function TrendingUp(props: any) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
-      <polyline points="16 7 22 7 22 13" />
-    </svg>
   );
 }

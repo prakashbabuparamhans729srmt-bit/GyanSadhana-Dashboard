@@ -1,5 +1,3 @@
-import { AiDashboardSummaryInput } from '@/ai/flows/ai-dashboard-summary';
-
 export const DASHBOARD_DATA = {
   date: "15 मार्च 2026",
   mainMetrics: {
