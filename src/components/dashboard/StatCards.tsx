@@ -1,3 +1,4 @@
+
 import { Card, CardContent } from "@/components/ui/card";
 import { University, Users, Microscope, FileText, ArrowUp } from "lucide-react";
 import { AiDashboardSummaryInput } from "@/ai/flows/ai-dashboard-summary";

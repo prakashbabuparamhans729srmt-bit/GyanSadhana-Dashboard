@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -13,7 +14,6 @@ import { AIAgent } from "@/components/ai/AIAgent";
 import { InstitutionForm } from "@/components/dashboard/InstitutionForm";
 import { DASHBOARD_DATA } from "@/app/lib/dashboard-data";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { 
   Search, Filter, Users, Microscope, BarChart3, Rocket, 
   Home, GraduationCap, Settings, Bell, Calendar, User, 
@@ -171,7 +171,7 @@ export default function GyanSadhanaDashboard() {
                     <h3 className="text-3xl font-bold font-headline text-[#FFFFFF] tracking-tight">भारत का शिक्षा मानचित्र (Interactive Map)</h3>
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
                       {DASHBOARD_DATA.stateWiseHighEducation.map((s, i) => (
-                        <div key={i} className="p-6 rounded-2xl border border-white/5 bg-black/40 hover:border-[#07F1D6]/40 hover:bg-[#07F1D6]/5 transition-all cursor-pointer group/item" onClick={() => handleIconAction(`${s.state} डेटा`)}>
+                        <div key={i} className="p-6 rounded-2xl border border-white/5 bg-black/40 border-l-4 border-l-[#07F1D6] hover:bg-[#07F1D6]/5 transition-all cursor-pointer group/item" onClick={() => handleIconAction(`${s.state} डेटा`)}>
                           <p className="text-xs font-bold text-[#07F1D6] uppercase tracking-widest mb-2">{s.state}</p>
                           <p className="text-2xl font-bold text-[#FFFFFF]">{s.universities} <span className="text-xs font-medium text-[#FFFFFF]/40">विवि</span></p>
                           <div className="flex justify-center mt-3 text-xl group-hover:scale-125 transition-transform">{s.status}</div>

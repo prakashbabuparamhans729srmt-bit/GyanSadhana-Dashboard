@@ -1,3 +1,4 @@
+
 import { DASHBOARD_DATA } from "@/app/lib/dashboard-data";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart3, TrendingUp, Trophy } from "lucide-react";

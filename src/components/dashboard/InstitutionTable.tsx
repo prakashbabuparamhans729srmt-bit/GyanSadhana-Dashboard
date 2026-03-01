@@ -1,3 +1,4 @@
+
 import {
   Table,
   TableBody,
@@ -32,7 +33,9 @@ export function InstitutionTable({ institutions }: { institutions: AiDashboardSu
         <TableHeader>
           <TableRow className="border-white/5 bg-white/5 hover:bg-white/5">
             <TableHead className="text-white font-bold py-4">संस्थान</TableHead>
-            <TableHead className="text-white font-bold">छात्र संख्या</TableHead>
+            <TableHead className="text-white font-bold text-center">स्थापित</TableHead>
+            <TableHead className="text-white font-bold text-center">छात्र संख्या</TableHead>
+            <TableHead className="text-white font-bold text-center">संकाय संख्या</TableHead>
             <TableHead className="text-white font-bold text-center">प्लेसमेंट %</TableHead>
             <TableHead className="text-white font-bold text-center">NIRF रैंक</TableHead>
             <TableHead className="text-white font-bold text-center">स्थिति</TableHead>
@@ -42,7 +45,9 @@ export function InstitutionTable({ institutions }: { institutions: AiDashboardSu
           {institutions.map((inst, idx) => (
             <TableRow key={idx} className="border-white/5 hover:bg-primary/5 transition-colors group cursor-pointer">
               <TableCell className="font-bold text-white/90 py-4 group-hover:text-primary transition-colors">{inst.name}</TableCell>
-              <TableCell className="text-muted-foreground">{inst.students.toLocaleString()}</TableCell>
+              <TableCell className="text-center text-muted-foreground">{(inst as any).established || "-"}</TableCell>
+              <TableCell className="text-center text-muted-foreground">{inst.students.toLocaleString()}</TableCell>
+              <TableCell className="text-center text-muted-foreground">{(inst as any).faculty || "-"}</TableCell>
               <TableCell className="text-center">
                 <span className="text-primary font-bold">{inst.placementPercent ? `${inst.placementPercent}%` : "N/A"}</span>
               </TableCell>

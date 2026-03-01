@@ -1,3 +1,4 @@
+
 export const DASHBOARD_DATA = {
   date: "15 मार्च 2026",
   mainMetrics: {
@@ -36,11 +37,11 @@ export const DASHBOARD_DATA = {
     { organization: "BARC", totalProjects: 123, patentsFiled: 56, publications: 1567, fundingCrores: 5678, status: "🟢" },
   ],
   regulatoryDetailed: [
-    { label: "कॉलेज संख्या", ugc: 987, aicte: 10456, nursing: 3456, pharmacy: 2345, arch: 567 },
-    { label: "क्षमता (लाख)", ugc: 42, aicte: 38, nursing: 4.5, pharmacy: 3.2, arch: 0.8 },
+    { label: "कॉलेज/संस्थान संख्या", ugc: 987, aicte: 10456, nursing: 3456, pharmacy: 2345, arch: 567 },
+    { label: "छात्र क्षमता (लाख)", ugc: 42, aicte: 38, nursing: 4.5, pharmacy: 3.2, arch: 0.8 },
     { label: "प्रवेश (लाख)", ugc: 38, aicte: 32, nursing: 3.8, pharmacy: 2.9, arch: 0.6 },
-    { label: "रिक्त (लाख)", ugc: 4, aicte: 6, nursing: 0.7, pharmacy: 0.3, arch: 0.2 },
-    { label: "रद्द अनुमोदन", ugc: 12, aicte: 234, nursing: 45, pharmacy: 67, arch: 12 },
+    { label: "रिक्त सीटें (लाख)", ugc: 4, aicte: 6, nursing: 0.7, pharmacy: 0.3, arch: 0.2 },
+    { label: "अनुमोदन रद्द (इस वर्ष)", ugc: 12, aicte: 234, nursing: 45, pharmacy: 67, arch: 12 },
   ],
   isroMissionUpdates: {
     gaganyaan: "2026 प्रक्षेपण की तैयारी 🟢",
@@ -82,7 +83,7 @@ export const DASHBOARD_DATA = {
     { group: "IIT", amount: "₹24.5 लाख/वर्ष", status: "🟢" },
     { group: "IIM", amount: "₹28.9 लाख/वर्ष", status: "🟢" },
     { group: "NIT", amount: "₹12.3 लाख/वर्ष", status: "🟡" },
-    { group: "केंद्रीय विवि", amount: "₹6.8 लाख/वर्ष", status: "🟡" },
+    { group: "केंद्रीय विश्वविद्यालय", amount: "₹6.8 लाख/वर्ष", status: "🟡" },
   ],
   criticalAlerts: [
     { type: "Critical", text: "AICTE ने 234 संस्थानों की मान्यता रद्द की, 45,000 छात्र प्रभावित 🔴" },
