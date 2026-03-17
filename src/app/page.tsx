@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -46,16 +45,17 @@ export default function GyanSadhanaDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isListening, setIsListening] = useState(false);
 
-  // Auth Gate
-  if (!user && !isGuest && !isUserLoading) {
-    return <AuthPage onGuestEnter={() => setIsGuest(true)} />;
-  }
-
+  // Hook must be called before conditional return to avoid "Rendered fewer hooks than expected"
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");
   }, [db]);
   const { data: realTimeAlerts } = useCollection(alertsQuery);
+
+  // Auth Gate
+  if (!user && !isGuest && !isUserLoading) {
+    return <AuthPage onGuestEnter={() => setIsGuest(true)} />;
+  }
 
   const handleLogout = () => {
     if (isGuest) {
