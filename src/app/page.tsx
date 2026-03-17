@@ -45,14 +45,14 @@ export default function GyanSadhanaDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isListening, setIsListening] = useState(false);
 
-  // Hook defined before any conditional returns
+  // Hook defined at the very top to avoid "Rendered fewer hooks" error
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");
   }, [db]);
   const { data: realTimeAlerts } = useCollection(alertsQuery);
 
-  // Auth Gate
+  // Auth Gate - MUST be after hooks
   if (!user && !isGuest && !isUserLoading) {
     return <AuthPage onGuestEnter={() => setIsGuest(true)} />;
   }
@@ -144,7 +144,7 @@ export default function GyanSadhanaDashboard() {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Button variant="ghost" size="icon" className="text-[#FFFFFF]/70 hover:text-[#07F1D6] relative group">
+            <Button variant="ghost" size="icon" className="text-[#FFFFFF]/70 hover:text-[#07F1D6] relative group" onClick={() => handleIconAction("अलर्ट्स")}>
               <Bell className="h-5 w-5" />
               <span className="absolute top-2.5 right-2.5 h-2 w-2 bg-[#07F1D6] rounded-full border-2 border-[#14181B] animate-pulse" />
             </Button>

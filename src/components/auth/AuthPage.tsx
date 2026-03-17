@@ -49,7 +49,7 @@ export function AuthPage({ onGuestEnter }: { onGuestEnter: () => void }) {
                   placeholder="admin@gs.gov.in"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="bg-black/40 border-white/10 pl-10 h-12 focus:border-primary"
+                  className="bg-black/40 border-white/10 pl-10 h-12 focus:border-primary text-white"
                 />
               </div>
             </div>
@@ -62,7 +62,7 @@ export function AuthPage({ onGuestEnter }: { onGuestEnter: () => void }) {
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="bg-black/40 border-white/10 pl-10 h-12 focus:border-primary"
+                  className="bg-black/40 border-white/10 pl-10 h-12 focus:border-primary text-white"
                 />
               </div>
             </div>

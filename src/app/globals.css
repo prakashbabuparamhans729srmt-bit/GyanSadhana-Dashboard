@@ -59,7 +59,7 @@
 }
 
 .risk-bg {
-  background-color: rgba(247, 31, 38, 0.17); /* #F71F262D */
+  background-color: rgba(247, 31, 38, 0.1);
 }
 
 @keyframes pulse-cyan {
