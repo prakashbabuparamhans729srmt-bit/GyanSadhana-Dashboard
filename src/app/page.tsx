@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -35,28 +36,35 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+/**
+ * GyanSadhanaDashboard - The primary dashboard component.
+ * It manages navigation, search, language, and the main layout.
+ */
 export default function GyanSadhanaDashboard() {
+  // 1. Hooks - Defined at the TOP level to avoid "Rendered fewer hooks" error
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
   const { t, language, setLanguage } = useLanguage();
+  
   const [activeTab, setActiveTab] = useState("overview");
   const [isGuest, setIsGuest] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isListening, setIsListening] = useState(false);
 
-  // Hook defined at the very top to avoid "Rendered fewer hooks" error
+  // Firestore Real-time listener for alerts
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");
   }, [db]);
   const { data: realTimeAlerts } = useCollection(alertsQuery);
 
-  // Auth Gate - MUST be after hooks
+  // 2. Auth Gate - Handled AFTER hooks
   if (!user && !isGuest && !isUserLoading) {
     return <AuthPage onGuestEnter={() => setIsGuest(true)} />;
   }
 
+  // Handle Logout
   const handleLogout = () => {
     if (isGuest) {
       setIsGuest(false);
@@ -65,6 +73,7 @@ export default function GyanSadhanaDashboard() {
     }
   };
 
+  // Voice Search Handler
   const handleVoiceSearch = () => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -85,7 +94,7 @@ export default function GyanSadhanaDashboard() {
 
   const handleIconAction = (name: string) => {
     toast({
-      title: `⚡ ${name} एक्टिव मोड में है`,
+      title: `⚡ ${name} एक्टिव मोड`,
       description: `सिस्टम वर्तमान में इस अनुभाग को मॉनिटर कर रहा है।`,
     });
   };
@@ -110,6 +119,7 @@ export default function GyanSadhanaDashboard() {
 
       {/* Main Content */}
       <main className="flex-1 overflow-auto bg-gradient-to-b from-[#070707] via-[#0a0a0a] to-[#14181B]">
+        {/* Header */}
         <header className="h-16 flex items-center justify-between px-6 bg-[#14181B]/90 backdrop-blur-2xl border-b border-[#07F1D6]/10 sticky top-0 z-50">
           <div className="flex items-center gap-6">
             <h1 className="text-xl font-bold font-headline text-[#07F1D6] glow-text flex items-center gap-2">
@@ -125,9 +135,10 @@ export default function GyanSadhanaDashboard() {
           </div>
           
           <div className="flex items-center gap-4">
+            {/* Language Dropdown */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-[#FFFFFF]/70 hover:text-[#07F1D6]">
+                <Button variant="ghost" size="icon" className="text-[#FFFFFF]/70 hover:text-[#07F1D6] glow-primary">
                   <Languages className="h-5 w-5" />
                 </Button>
               </DropdownMenuTrigger>
@@ -153,20 +164,21 @@ export default function GyanSadhanaDashboard() {
               <LogOut className="h-4 w-4" /> {t('logout')}
             </Button>
             
-            <div className="h-10 w-10 bg-[#07F1D6] text-black rounded-xl flex items-center justify-center border border-[#07F1D6]/40 cursor-pointer" onClick={() => handleIconAction("प्रोफ़ाइल")}>
+            <div className="h-10 w-10 bg-[#07F1D6] text-black rounded-xl flex items-center justify-center border border-[#07F1D6]/40 cursor-pointer shadow-[0_0_15px_rgba(7,241,214,0.3)]" onClick={() => handleIconAction("प्रोफ़ाइल")}>
               <User className="h-5 w-5" />
             </div>
           </div>
         </header>
 
         <div className="p-6 space-y-8 max-w-[1600px] mx-auto">
+          {/* Advanced Search Bar */}
           <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
             <div className="relative w-full md:max-w-xl group">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-[#07F1D6]" />
               <input 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-12 h-14 bg-[#161C21] border border-white/5 focus:border-[#07F1D6]/40 text-[#FFFFFF] placeholder:text-[#FFFFFF]/30 rounded-2xl focus:outline-none transition-all" 
+                className="w-full pl-12 pr-12 h-14 bg-[#161C21] border border-white/5 focus:border-[#07F1D6]/40 text-[#FFFFFF] placeholder:text-[#FFFFFF]/30 rounded-2xl focus:outline-none transition-all shadow-lg" 
                 placeholder={t('search')} 
               />
               <button 
@@ -187,6 +199,7 @@ export default function GyanSadhanaDashboard() {
 
           <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">
             <div className="xl:col-span-3 space-y-8">
+              {/* Tab Navigation */}
               <Tabs defaultValue="overview" className="w-full" onValueChange={setActiveTab}>
                 <TabsList className="bg-[#161C21] border border-white/5 p-1.5 rounded-2xl h-auto grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-1.5 shadow-xl">
                   <TabsTrigger value="overview" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-bold h-12 rounded-xl">{t('tab_inst')}</TabsTrigger>
@@ -223,13 +236,14 @@ export default function GyanSadhanaDashboard() {
                 </TabsContent>
 
                 <TabsContent value="geo" className="mt-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                  <div className="p-12 rounded-[2rem] border border-[#07F1D6]/10 bg-[#161C21] text-center space-y-8 shadow-2xl relative">
-                    <Globe className="h-20 w-20 text-[#07F1D6] mx-auto animate-pulse glow-primary" />
-                    <h3 className="text-3xl font-bold font-headline text-[#FFFFFF]">भारत का शिक्षा मानचित्र (Interactive Map)</h3>
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                  <div className="p-12 rounded-[2rem] border border-[#07F1D6]/10 bg-[#161C21] text-center space-y-8 shadow-2xl relative overflow-hidden">
+                    <div className="absolute inset-0 bg-primary/5 blur-[100px] rounded-full" />
+                    <Globe className="h-20 w-20 text-[#07F1D6] mx-auto animate-pulse glow-primary relative z-10" />
+                    <h3 className="text-3xl font-bold font-headline text-[#FFFFFF] relative z-10">भारत का शिक्षा मानचित्र (Interactive Map)</h3>
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 relative z-10">
                       {DASHBOARD_DATA.stateWiseHighEducation.map((s, i) => (
-                        <div key={i} className="p-6 rounded-2xl border border-white/5 bg-black/40 border-l-4 border-l-[#07F1D6] hover:bg-[#07F1D6]/5 transition-all cursor-pointer">
-                          <p className="text-xs font-bold text-[#07F1D6] uppercase mb-2">{s.state}</p>
+                        <div key={i} className="p-6 rounded-2xl border border-white/5 bg-black/40 border-l-4 border-l-[#07F1D6] hover:bg-[#07F1D6]/5 transition-all cursor-pointer group">
+                          <p className="text-xs font-bold text-[#07F1D6] uppercase mb-2 group-hover:glow-text">{s.state}</p>
                           <p className="text-2xl font-bold">{s.universities} <span className="text-xs text-white/40">विवि</span></p>
                           <div className="mt-3 text-xl">{s.status}</div>
                         </div>
@@ -239,9 +253,10 @@ export default function GyanSadhanaDashboard() {
                 </TabsContent>
               </Tabs>
 
+              {/* Quick Action Buttons */}
               <div className="grid grid-cols-2 md:grid-cols-5 gap-6 mt-8">
                 {user ? <InstitutionForm /> : (
-                  <button onClick={() => toast({title: "एक्सेस ब्लॉक", description: "डेटा एंट्री के लिए लॉगिन आवश्यक है।"})} className="flex flex-col items-center justify-center p-6 rounded-[1.5rem] border border-white/5 bg-[#161C21] opacity-50 grayscale">
+                  <button onClick={() => toast({title: "एक्सेस ब्लॉक", description: "डेटा एंट्री के लिए लॉगिन आवश्यक है।"})} className="flex flex-col items-center justify-center p-6 rounded-[1.5rem] border border-white/5 bg-[#161C21] opacity-50 grayscale transition-all">
                     <LogIn className="h-7 w-7 text-white/40" />
                     <span className="text-[10px] mt-3 font-black text-white/40 uppercase">लॉगिन आवश्यक</span>
                   </button>
@@ -271,6 +286,7 @@ export default function GyanSadhanaDashboard() {
   );
 }
 
+/** NavItem Component for Sidebar */
 function NavItem({ icon: Icon, active = false, label, onClick }: { icon: any, active?: boolean, label: string, onClick: () => void }) {
   return (
     <div className="relative group">
@@ -284,23 +300,24 @@ function NavItem({ icon: Icon, active = false, label, onClick }: { icon: any, ac
       >
         <Icon className="h-6 w-6" />
       </button>
-      <span className="absolute left-full ml-4 px-4 py-2 bg-[#07F1D6] text-black text-[10px] font-black uppercase tracking-widest rounded-xl opacity-0 group-hover:opacity-100 transition-all z-50 pointer-events-none">
+      <span className="absolute left-full ml-4 px-4 py-2 bg-[#07F1D6] text-black text-[10px] font-black uppercase tracking-widest rounded-xl opacity-0 group-hover:opacity-100 transition-all z-50 pointer-events-none shadow-xl">
         {label}
       </span>
     </div>
   );
 }
 
+/** ActionButton Component for Footer Actions */
 function ActionButton({ icon: Icon, label, onClick }: { icon: any, label: string, onClick: () => void }) {
   return (
     <button 
       onClick={onClick}
-      className="flex flex-col items-center justify-center p-6 rounded-[1.5rem] border border-white/5 bg-[#161C21] hover:border-[#07F1D6]/40 hover:bg-[#07F1D6]/5 hover:translate-y-[-4px] transition-all duration-300 group"
+      className="flex flex-col items-center justify-center p-6 rounded-[1.5rem] border border-white/5 bg-[#161C21] hover:border-[#07F1D6]/40 hover:bg-[#07F1D6]/5 hover:translate-y-[-4px] transition-all duration-300 group shadow-lg"
     >
       <div className="p-3 rounded-xl bg-[#07F1D6]/10 mb-3 group-hover:bg-[#07F1D6]/20 transition-colors">
         <Icon className="h-7 w-7 text-[#07F1D6] group-hover:scale-110 transition-transform" />
       </div>
-      <span className="text-[10px] font-black text-[#FFFFFF]/60 uppercase tracking-[0.15em] group-hover:text-[#07F1D6]">{label}</span>
+      <span className="text-[10px] font-black text-[#FFFFFF]/60 uppercase tracking-[0.15em] group-hover:text-[#07F1D6] transition-colors">{label}</span>
     </button>
   );
 }
