@@ -18,7 +18,7 @@ import {
   Search, Filter, Users, Microscope, BarChart3, Rocket, 
   Home, GraduationCap, Settings, Bell, Calendar, User, 
   LogIn, LogOut, University, ShieldCheck, Globe, 
-  Zap, TrendingUp as TrendingIcon, Landmark
+  Zap, TrendingUp as TrendingIcon, Landmark, Languages
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
@@ -26,11 +26,20 @@ import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
 import { collection } from "firebase/firestore";
 import { signOut } from "firebase/auth";
 import { toast } from "@/hooks/use-toast";
+import { useLanguage } from "@/context/LanguageContext";
+import { languages, Language } from "@/app/lib/translations";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function GyanSadhanaDashboard() {
   const { user } = useUser();
   const auth = useAuth();
   const db = useFirestore();
+  const { t, language, setLanguage } = useLanguage();
   const [activeTab, setActiveTab] = useState("overview");
 
   const alertsQuery = useMemoFirebase(() => {
@@ -55,15 +64,15 @@ export default function GyanSadhanaDashboard() {
       <aside className="w-20 hidden lg:flex flex-col items-center py-8 bg-[#14181B] border-r border-[#07F1D6]/10 shrink-0 shadow-[4px_0_24px_rgba(0,0,0,0.5)]">
         <div className="mb-10 text-[#07F1D6] font-bold text-2xl font-headline tracking-tighter glow-text">GS</div>
         <nav className="flex flex-col gap-6">
-          <NavItem icon={Home} label="होम" active onClick={() => handleIconAction("होम")} />
-          <NavItem icon={University} label="विश्वविद्यालय" onClick={() => handleIconAction("विश्वविद्यालय")} />
-          <NavItem icon={GraduationCap} label="IIT/NIT" onClick={() => handleIconAction("IIT/NIT")} />
-          <NavItem icon={Landmark} label="IIM" onClick={() => handleIconAction("IIM")} />
-          <NavItem icon={Microscope} label="अनुसंधान" onClick={() => handleIconAction("अनुसंधान")} />
-          <NavItem icon={Rocket} label="ISRO मिशन" onClick={() => handleIconAction("ISRO मिशन")} />
-          <NavItem icon={ShieldCheck} label="UGC/AICTE" onClick={() => handleIconAction("नियामकीय")} />
-          <NavItem icon={BarChart3} label="रिपोर्ट्स" onClick={() => handleIconAction("रिपोर्ट्स")} />
-          <NavItem icon={Settings} label="सेटिंग्स" onClick={() => handleIconAction("सेटिंग्स")} />
+          <NavItem icon={Home} label={t('home')} active onClick={() => handleIconAction(t('home'))} />
+          <NavItem icon={University} label={t('university')} onClick={() => handleIconAction(t('university'))} />
+          <NavItem icon={GraduationCap} label={t('iit_nit')} onClick={() => handleIconAction(t('iit_nit'))} />
+          <NavItem icon={Landmark} label={t('iim')} onClick={() => handleIconAction(t('iim'))} />
+          <NavItem icon={Microscope} label={t('research')} onClick={() => handleIconAction(t('research'))} />
+          <NavItem icon={Rocket} label={t('isro')} onClick={() => handleIconAction(t('isro'))} />
+          <NavItem icon={ShieldCheck} label={t('ugc')} onClick={() => handleIconAction(t('ugc'))} />
+          <NavItem icon={BarChart3} label={t('reports')} onClick={() => handleIconAction(t('reports'))} />
+          <NavItem icon={Settings} label={t('settings')} onClick={() => handleIconAction(t('settings'))} />
         </nav>
       </aside>
 
@@ -73,18 +82,44 @@ export default function GyanSadhanaDashboard() {
         <header className="h-16 flex items-center justify-between px-6 bg-[#14181B]/90 backdrop-blur-2xl border-b border-[#07F1D6]/10 sticky top-0 z-50">
           <div className="flex items-center gap-6">
             <h1 className="text-xl font-bold font-headline text-[#07F1D6] glow-text flex items-center gap-2">
-              <span className="text-2xl">📚</span> ज्ञान साधना
+              <span className="text-2xl">📚</span> {t('title')}
             </h1>
             <div className="hidden xl:flex items-center gap-3 text-[10px] font-bold text-[#07F1D6] bg-[#07F1D6]/5 px-4 py-2 rounded-full border border-[#07F1D6]/20 shadow-[0_0_10px_rgba(7,241,214,0.1)]">
               <Calendar className="h-3 w-3" />
               {DASHBOARD_DATA.date}
               <span className="mx-2 opacity-30">|</span>
               <User className="h-3 w-3" />
-              {user ? 'एडमिन एक्सेस' : 'अतिथि मोड'}
+              {user ? t('admin') : t('guest')}
             </div>
           </div>
           
           <div className="flex items-center gap-4">
+            {/* Language Selector */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="text-[#FFFFFF]/70 hover:text-[#07F1D6] transition-all">
+                  <Languages className="h-5 w-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="bg-[#161C21] border-[#07F1D6]/20 text-white max-h-[400px] overflow-y-auto">
+                {languages.map((lang) => (
+                  <DropdownMenuItem 
+                    key={lang.code} 
+                    className={`hover:bg-[#07F1D6]/10 cursor-pointer ${language === lang.code ? 'text-[#07F1D6] font-bold' : ''}`}
+                    onClick={() => {
+                      setLanguage(lang.code);
+                      toast({
+                        title: `🌐 भाषा बदली गई: ${lang.native}`,
+                        description: `अब सिस्टम ${lang.native} में सक्रिय है।`,
+                      });
+                    }}
+                  >
+                    {lang.native} ({lang.name})
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <Button variant="ghost" size="icon" className="text-[#FFFFFF]/70 hover:text-[#07F1D6] transition-all relative group" onClick={() => handleIconAction("सूचनाएं")}>
               <Bell className="h-5 w-5 group-hover:scale-110 transition-transform" />
               <span className="absolute top-2.5 right-2.5 h-2 w-2 bg-[#07F1D6] rounded-full border-2 border-[#14181B] glow-primary animate-pulse" />
@@ -92,11 +127,11 @@ export default function GyanSadhanaDashboard() {
             
             {!user ? (
               <Button variant="outline" size="sm" onClick={handleLogin} className="gap-2 border-[#07F1D6]/30 text-[#07F1D6] hover:bg-[#07F1D6]/10 hover:border-[#07F1D6] transition-all">
-                <LogIn className="h-4 w-4" /> लॉगिन
+                <LogIn className="h-4 w-4" /> {t('login')}
               </Button>
             ) : (
               <Button variant="ghost" size="sm" onClick={handleLogout} className="gap-2 text-red-400 hover:bg-red-400/10 hover:text-red-300">
-                <LogOut className="h-4 w-4" /> लॉगआउट
+                <LogOut className="h-4 w-4" /> {t('logout')}
               </Button>
             )}
             
@@ -113,12 +148,12 @@ export default function GyanSadhanaDashboard() {
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-[#07F1D6] transition-colors" />
               <input 
                 className="w-full pl-12 h-14 bg-[#161C21] border border-white/5 focus:border-[#07F1D6]/40 text-[#FFFFFF] placeholder:text-[#FFFFFF]/30 rounded-2xl shadow-inner focus:outline-none transition-all" 
-                placeholder="संस्थान / विश्वविद्यालय / पाठ्यक्रम खोजें..." 
+                placeholder={t('search')} 
               />
             </div>
             <div className="flex items-center gap-3 w-full md:w-auto">
               <Button variant="outline" className="h-14 border-white/5 bg-[#161C21] hover:bg-[#07F1D6]/5 hover:border-[#07F1D6]/30 text-[#FFFFFF] gap-2 px-6 rounded-2xl transition-all" onClick={() => handleIconAction("फ़िल्टर")}>
-                <Filter className="h-4 w-4 text-[#07F1D6]" /> फ़िल्टर: ▼ सभी संस्थान
+                <Filter className="h-4 w-4 text-[#07F1D6]" /> {t('filter')}
               </Button>
             </div>
           </div>
@@ -131,13 +166,13 @@ export default function GyanSadhanaDashboard() {
             <div className="xl:col-span-3 space-y-8">
               <Tabs defaultValue="overview" className="w-full" onValueChange={setActiveTab}>
                 <TabsList className="bg-[#161C21] border border-white/5 p-1.5 rounded-2xl h-auto grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-1.5 shadow-xl">
-                  <TabsTrigger value="overview" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-bold h-12 rounded-xl transition-all">संस्थान</TabsTrigger>
-                  <TabsTrigger value="research" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-bold h-12 rounded-xl transition-all">अनुसंधान</TabsTrigger>
-                  <TabsTrigger value="regulatory" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-bold h-12 rounded-xl transition-all">नियामकीय</TabsTrigger>
-                  <TabsTrigger value="space" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-bold h-12 rounded-xl transition-all">ISRO मिशन</TabsTrigger>
-                  <TabsTrigger value="placement" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-bold h-12 rounded-xl transition-all">प्लेसमेंट</TabsTrigger>
-                  <TabsTrigger value="special" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-bold h-12 rounded-xl transition-all">विशेष रिपोर्ट्स</TabsTrigger>
-                  <TabsTrigger value="geo" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-bold h-12 rounded-xl transition-all">मानचित्र</TabsTrigger>
+                  <TabsTrigger value="overview" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-bold h-12 rounded-xl transition-all">{t('tab_inst')}</TabsTrigger>
+                  <TabsTrigger value="research" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-bold h-12 rounded-xl transition-all">{t('tab_research')}</TabsTrigger>
+                  <TabsTrigger value="regulatory" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-bold h-12 rounded-xl transition-all">{t('tab_reg')}</TabsTrigger>
+                  <TabsTrigger value="space" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-bold h-12 rounded-xl transition-all">{t('tab_space')}</TabsTrigger>
+                  <TabsTrigger value="placement" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-bold h-12 rounded-xl transition-all">{t('tab_placement')}</TabsTrigger>
+                  <TabsTrigger value="special" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-bold h-12 rounded-xl transition-all">{t('tab_special')}</TabsTrigger>
+                  <TabsTrigger value="geo" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-bold h-12 rounded-xl transition-all">{t('tab_map')}</TabsTrigger>
                 </TabsList>
                 
                 <TabsContent value="overview" className="mt-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -185,10 +220,10 @@ export default function GyanSadhanaDashboard() {
               {/* Quick Action Grid */}
               <div className="grid grid-cols-2 md:grid-cols-5 gap-6 mt-8">
                 <InstitutionForm />
-                <ActionButton icon={Users} label="छात्र डेटा" onClick={() => handleIconAction("छात्र डेटाबेस")} />
-                <ActionButton icon={Microscope} label="शोध परियोजना" onClick={() => handleIconAction("शोध परियोजना")} />
-                <ActionButton icon={TrendingIcon} label="रैंकिंग अपडेट" onClick={() => handleIconAction("रैंकिंग अपडेट")} />
-                <ActionButton icon={Rocket} label="ISRO मिशन" onClick={() => handleIconAction("ISRO मिशन अपडेट")} />
+                <ActionButton icon={Users} label={t('btn_student_data')} onClick={() => handleIconAction(t('btn_student_data'))} />
+                <ActionButton icon={Microscope} label={t('btn_res_proj')} onClick={() => handleIconAction(t('btn_res_proj'))} />
+                <ActionButton icon={TrendingIcon} label={t('btn_rank_upd')} onClick={() => handleIconAction(t('btn_rank_upd'))} />
+                <ActionButton icon={Rocket} label={t('btn_isro_miss')} onClick={() => handleIconAction(t('btn_isro_miss'))} />
               </div>
             </div>
 
@@ -211,7 +246,7 @@ export default function GyanSadhanaDashboard() {
               <div className="p-8 rounded-[2rem] border border-[#07F1D6]/20 bg-[#161C21] shadow-2xl space-y-6 relative overflow-hidden">
                 <div className="absolute -top-4 -right-4 h-24 w-24 bg-[#07F1D6]/5 rounded-full blur-3xl" />
                 <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-[#07F1D6] border-b border-white/5 pb-4 flex items-center gap-2">
-                  <Zap className="h-3 w-3 animate-pulse" /> लाइव फीड
+                  <Zap className="h-3 w-3 animate-pulse" /> {t('live_feed')}
                 </h4>
                 <div className="space-y-6">
                   <div className="flex items-start gap-4 group cursor-pointer" onClick={() => handleIconAction("लाइव समाचार 1")}>

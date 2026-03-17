@@ -2,40 +2,43 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { University, Users, Microscope, FileText, ArrowUp } from "lucide-react";
 import { AiDashboardSummaryInput } from "@/ai/flows/ai-dashboard-summary";
+import { useLanguage } from "@/context/LanguageContext";
 
 export function StatCards({ data }: { data: AiDashboardSummaryInput['mainMetrics'] }) {
+  const { t } = useLanguage();
+  
   const cards = [
     {
-      title: "विश्वविद्यालय एवं संस्थान",
+      title: t('metrics_inst'),
       value: data.totalInstitutions.toLocaleString(),
-      change: `${data.newInstitutions} न्यू`,
+      change: `${data.newInstitutions} ${t('new')}`,
       icon: University,
       color: "text-primary",
       borderColor: "border-primary/20",
       glow: "glow-primary",
     },
     {
-      title: "कुल छात्र नामांकन",
+      title: t('metrics_students'),
       value: `${data.totalStudentsCrores} करोड़`,
-      change: `▲ ${data.studentGrowthYoY}% वृद्धि`,
+      change: `▲ ${data.studentGrowthYoY}% ${t('growth')}`,
       icon: Users,
       color: "text-primary",
       borderColor: "border-primary/20",
       glow: "glow-primary",
     },
     {
-      title: "एक्टिव शोध परियोजनाएं",
+      title: t('metrics_research'),
       value: data.totalResearchProjects.toLocaleString(),
-      change: `▲ ${data.newResearchProjects} नई`,
+      change: `▲ ${data.newResearchProjects} ${t('new')}`,
       icon: Microscope,
       color: "text-primary",
       borderColor: "border-primary/20",
       glow: "glow-primary",
     },
     {
-      title: "प्रकाशित शोध पत्र",
+      title: t('metrics_papers'),
       value: data.totalPublications.toLocaleString(),
-      change: `▲ ${data.publicationGrowthLastYear}% सालाना`,
+      change: `▲ ${data.publicationGrowthLastYear}% ${t('annual')}`,
       icon: FileText,
       color: "text-primary",
       borderColor: "border-primary/20",
