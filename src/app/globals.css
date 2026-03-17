@@ -18,17 +18,12 @@
     --muted-foreground: 0 0% 70%;
     --accent: 173 94% 49%;
     --accent-foreground: 0 0% 0%;
-    --destructive: 358 94% 54%; /* #F71F26 */
+    --destructive: 358 94% 54%;
     --destructive-foreground: 0 0% 100%;
     --border: 207 20% 20%;
     --input: 207 20% 20%;
     --ring: 173 94% 49%;
     --radius: 1rem;
-    --chart-1: 173 94% 49%; /* #07F1D6 */
-    --chart-2: 200 100% 50%;
-    --chart-3: 358 94% 54%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
   }
 }
 

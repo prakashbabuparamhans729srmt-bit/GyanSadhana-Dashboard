@@ -45,7 +45,7 @@ export default function GyanSadhanaDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isListening, setIsListening] = useState(false);
 
-  // Hook must be called before conditional return to avoid "Rendered fewer hooks than expected"
+  // Hook defined before any conditional returns
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");
