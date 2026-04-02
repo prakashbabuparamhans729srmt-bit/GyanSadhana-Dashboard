@@ -41,7 +41,7 @@ import {
  * Fully Active Flow: Auth -> Real-time Data -> Multi-lang -> Voice AI.
  */
 export default function GyanSadhanaDashboard() {
-  // --- 1. HOOKS (ALL HOOKS MUST BE AT TOP LEVEL) ---
+  // --- 1. HOOKS (ALL HOOKS MUST BE AT TOP LEVEL TO AVOID RENDER ERRORS) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -53,7 +53,7 @@ export default function GyanSadhanaDashboard() {
   const [isListening, setIsListening] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
-  // Firestore Real-time listener for alerts
+  // Firestore Real-time listener for alerts (Memoized)
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");
@@ -72,26 +72,7 @@ export default function GyanSadhanaDashboard() {
     );
   }, [searchQuery]);
 
-  // --- 2. CONDITIONAL RENDERING (AFTER ALL HOOKS) ---
-  if (isUserLoading) {
-    return (
-      <div className="min-h-screen bg-[#070707] flex items-center justify-center font-body">
-        <div className="flex flex-col items-center gap-6">
-          <div className="h-16 w-16 bg-[#07F1D6]/10 rounded-[2rem] border border-[#07F1D6]/30 flex items-center justify-center animate-pulse shadow-[0_0_30px_rgba(7,241,214,0.2)]">
-            <ShieldCheck className="h-8 w-8 text-[#07F1D6]" />
-          </div>
-          <p className="text-[#07F1D6] font-black uppercase tracking-[0.3em] text-[10px] animate-pulse">प्रणाली सक्रिय हो रही है...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // Security Gate: Show Login if not authenticated and not in Guest mode
-  if (!user && !isGuest) {
-    return <AuthPage onGuestEnter={() => setIsGuest(true)} />;
-  }
-
-  // --- 3. HANDLERS ---
+  // --- 2. HANDLERS ---
   const handleLogout = () => {
     if (isGuest) {
       setIsGuest(false);
@@ -131,17 +112,37 @@ export default function GyanSadhanaDashboard() {
   };
 
   const toggleTheme = () => {
-    setTheme(prev => prev === "dark" ? "light" : "dark");
+    const newTheme = theme === "dark" ? "light" : "dark";
+    setTheme(newTheme);
     toast({
       title: "थीम बदली गई",
-      description: `${theme === "dark" ? "लाइट" : "डार्क"} मोड सक्रिय।`
+      description: `${newTheme === "dark" ? "डार्क" : "लाइट"} मोड सक्रिय।`
     });
   };
 
+  // --- 3. CONDITIONAL RENDERING (AFTER ALL HOOKS) ---
+  if (isUserLoading) {
+    return (
+      <div className="min-h-screen bg-[#070707] flex items-center justify-center font-body">
+        <div className="flex flex-col items-center gap-6">
+          <div className="h-16 w-16 bg-[#07F1D6]/10 rounded-[2rem] border border-[#07F1D6]/30 flex items-center justify-center animate-pulse shadow-[0_0_30px_rgba(7,241,214,0.2)]">
+            <ShieldCheck className="h-8 w-8 text-[#07F1D6]" />
+          </div>
+          <p className="text-[#07F1D6] font-black uppercase tracking-[0.3em] text-[10px] animate-pulse">प्रणाली सक्रिय हो रही है...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Security Gate: Show Login if not authenticated and not in Guest mode
+  if (!user && !isGuest) {
+    return <AuthPage onGuestEnter={() => setIsGuest(true)} />;
+  }
+
   return (
-    <div className={`flex min-h-screen ${theme === 'dark' ? 'bg-[#070707] text-[#FFFFFF]' : 'bg-slate-50 text-slate-900'} selection:bg-[#07F1D6]/30 font-body overflow-hidden transition-colors duration-500`}>
+    <div className={`flex min-h-screen ${theme === 'dark' ? 'bg-[#070707] text-[#FFFFFF]' : 'bg-white text-slate-900'} selection:bg-[#07F1D6]/30 font-body overflow-hidden transition-colors duration-500`}>
       {/* Sidebar Navigation */}
-      <aside className={`w-24 hidden lg:flex flex-col items-center py-10 ${theme === 'dark' ? 'bg-[#14181B]' : 'bg-white'} border-r border-[#07F1D6]/10 shrink-0 shadow-[4px_0_40px_rgba(0,0,0,0.6)] z-50`}>
+      <aside className={`w-24 hidden lg:flex flex-col items-center py-10 ${theme === 'dark' ? 'bg-[#14181B]' : 'bg-slate-100'} border-r border-[#07F1D6]/10 shrink-0 shadow-[4px_0_40px_rgba(0,0,0,0.6)] z-50`}>
         <div className="mb-12 text-[#07F1D6] font-bold text-3xl font-headline tracking-tighter glow-text animate-pulse">GS</div>
         <nav className="flex flex-col gap-8">
           <NavItem icon={Home} label={t('home')} active={activeTab === 'overview'} onClick={() => handleSidebarAction('overview', t('home'))} theme={theme} />
@@ -176,6 +177,7 @@ export default function GyanSadhanaDashboard() {
           </div>
           
           <div className="flex items-center gap-6">
+            {/* Theme Toggle Button */}
             <Button variant="ghost" size="icon" onClick={toggleTheme} className="text-[#07F1D6] hover:bg-[#07F1D6]/10 rounded-xl h-12 w-12 border border-white/5">
               {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </Button>
@@ -226,7 +228,7 @@ export default function GyanSadhanaDashboard() {
               <input 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className={`w-full pl-16 pr-16 h-16 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white shadow-lg'} border border-white/5 focus:border-[#07F1D6]/40 text-current placeholder:text-muted-foreground rounded-2xl focus:outline-none transition-all font-medium text-sm`} 
+                className={`w-full pl-16 pr-16 h-16 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-slate-50 border-slate-200'} border border-white/5 focus:border-[#07F1D6]/40 text-current placeholder:text-muted-foreground rounded-2xl focus:outline-none transition-all font-medium text-sm`} 
                 placeholder={t('search')} 
               />
               <button 
