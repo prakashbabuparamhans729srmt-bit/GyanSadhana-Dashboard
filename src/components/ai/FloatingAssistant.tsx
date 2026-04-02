@@ -10,8 +10,7 @@ import { toast } from "@/hooks/use-toast";
 import { aiNaturalLanguageQuery } from "@/ai/flows/ai-natural-language-query";
 
 /**
- * FloatingAssistant - A futuristic AI chatbot with real-time voice recognition.
- * Supports 20 Indian languages and features a Cyan-Neon theme.
+ * FloatingAssistant - Full Active AI helper with 20 Indian languages and Voice recognition.
  */
 export function FloatingAssistant() {
   const [isOpen, setIsOpen] = useState(false);
@@ -22,7 +21,6 @@ export function FloatingAssistant() {
   const { t, language } = useLanguage();
   const chatEndRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll chat to bottom
   useEffect(() => {
     if (chatEndRef.current) {
       chatEndRef.current.scrollIntoView({ behavior: "smooth" });
@@ -36,7 +34,6 @@ export function FloatingAssistant() {
       return;
     }
     const recognition = new SpeechRecognition();
-    // Dynamically set language based on app context
     recognition.lang = language === 'hi' ? 'hi-IN' : 'en-IN';
     
     recognition.onstart = () => {
@@ -81,17 +78,17 @@ export function FloatingAssistant() {
               </div>
               ज्ञान सारथी (AI Assistant)
             </CardTitle>
-            <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} className="h-10 w-10 text-white/40 hover:text-white hover:bg-white/5 rounded-full transition-all">
+            <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} className="h-10 w-10 text-white/40 hover:text-white rounded-full">
               <X className="h-5 w-5" />
             </Button>
           </CardHeader>
           
           <CardContent className="p-8 space-y-8 max-h-[500px] overflow-y-auto scrollbar-hide bg-gradient-to-b from-transparent to-primary/5">
-            <div className="bg-black/40 rounded-[2rem] p-5 border border-white/5 text-[12px] text-white/80 leading-relaxed shadow-inner">
+            <div className="bg-black/40 rounded-[2rem] p-5 border border-white/5 text-[12px] text-white/80 leading-relaxed">
               <div className="flex items-center gap-2 text-primary font-black mb-3 uppercase tracking-widest text-[10px]">
                 <Info className="h-3 w-3" /> हेल्प सेंटर
               </div>
-              नमस्ते! मैं "ज्ञान साधना" पोर्टल का उन्नत एआई सहायक हूँ। आप मुझसे संस्थानों, NIRF रैंकिंग या किसी भी रीयल-टाइम डेटा के बारे में सवाल पूछ सकते हैं।
+              नमस्ते! मैं "ज्ञान साधना" पोर्टल का उन्नत एआई सहायक हूँ। आप मुझसे संस्थानों, NIRF रैंकिंग या रीयल-टाइम डेटा के बारे में सवाल पूछ सकते हैं।
             </div>
 
             {response && (
@@ -119,31 +116,30 @@ export function FloatingAssistant() {
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     placeholder="लिखें या बोलें..."
-                    className="w-full bg-black/60 border border-white/10 rounded-2xl py-4 px-6 text-sm focus:border-primary/50 outline-none text-white transition-all shadow-inner group-focus-within:bg-black/80"
+                    className="w-full bg-black/60 border border-white/10 rounded-2xl py-4 px-6 text-sm focus:border-primary/50 outline-none text-white transition-all shadow-inner"
                     onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                   />
                   <button 
                     onClick={handleMic}
-                    className={`absolute right-4 top-1/2 -translate-y-1/2 p-2 rounded-xl transition-all ${isListening ? 'text-red-500 bg-red-500/10 animate-pulse scale-110 shadow-[0_0_15px_rgba(239,68,68,0.3)]' : 'text-primary hover:bg-primary/10'}`}
+                    className={`absolute right-4 top-1/2 -translate-y-1/2 p-2 rounded-xl transition-all ${isListening ? 'text-red-500 bg-red-500/10 animate-pulse scale-110' : 'text-primary hover:bg-primary/10'}`}
                   >
                     <Mic className="h-5 w-5" />
                   </button>
                 </div>
-                <Button size="icon" className="h-14 w-14 rounded-2xl bg-primary text-black hover:bg-primary/80 hover:scale-105 active:scale-95 glow-primary shrink-0 transition-all" onClick={handleSend} disabled={loading || !input.trim()}>
+                <Button size="icon" className="h-14 w-14 rounded-2xl bg-primary text-black hover:bg-primary/80 glow-primary shrink-0" onClick={handleSend} disabled={loading || !input.trim()}>
                   <Send className="h-6 w-6" />
                 </Button>
               </div>
               
               <div className="grid grid-cols-2 gap-3 pb-2">
-                <button onClick={() => { setInput("रैंकिंग विश्लेषण दिखाएं"); handleSend(); }} className="text-[10px] font-black uppercase tracking-widest bg-white/5 border border-white/5 py-4 px-4 rounded-2xl hover:border-primary/40 hover:text-primary hover:bg-primary/5 transition-all text-white/60">रैंकिंग विश्लेषण</button>
-                <button onClick={() => { setInput("डेटा सबमिट कैसे करें?"); handleSend(); }} className="text-[10px] font-black uppercase tracking-widest bg-white/5 border border-white/5 py-4 px-4 rounded-2xl hover:border-primary/40 hover:text-primary hover:bg-primary/5 transition-all text-white/60">डेटा गाइड</button>
+                <button onClick={() => { setInput("रैंकिंग विश्लेषण दिखाएं"); handleSend(); }} className="text-[10px] font-black uppercase tracking-widest bg-white/5 border border-white/5 py-4 px-4 rounded-2xl hover:border-primary/40 hover:text-primary transition-all text-white/60">रैंकिंग विश्लेषण</button>
+                <button onClick={() => { setInput("डेटा सबमिट कैसे करें?"); handleSend(); }} className="text-[10px] font-black uppercase tracking-widest bg-white/5 border border-white/5 py-4 px-4 rounded-2xl hover:border-primary/40 hover:text-primary transition-all text-white/60">डेटा गाइड</button>
               </div>
             </div>
           </CardContent>
         </Card>
       )}
       
-      {/* Assistant Trigger Button */}
       <button 
         onClick={() => setIsOpen(!isOpen)}
         className="h-20 w-20 bg-[#07F1D6] text-black rounded-[2.5rem] shadow-[0_15px_50px_rgba(7,241,214,0.4)] flex items-center justify-center hover:scale-110 active:scale-90 transition-all group overflow-hidden relative"
