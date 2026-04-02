@@ -41,7 +41,7 @@ import {
  * Fully Active Flow: Auth -> Real-time Data -> Multi-lang -> Voice AI.
  */
 export default function GyanSadhanaDashboard() {
-  // --- 1. HOOKS (ALL HOOKS MUST BE AT THE TOP LEVEL) ---
+  // --- 1. HOOKS (ALL HOOKS AT THE TOP TO PREVENT RENDER ERRORS) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -53,7 +53,7 @@ export default function GyanSadhanaDashboard() {
   const [isListening, setIsListening] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
-  // Real-time alerts from Firestore (Must be above early returns to avoid hook count mismatch)
+  // Real-time alerts from Firestore
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");
@@ -112,9 +112,8 @@ export default function GyanSadhanaDashboard() {
     });
   };
 
-  // --- 3. RENDERING ---
+  // --- 3. CONDITIONAL RENDERING (AFTER HOOKS) ---
   
-  // Early return for loading state (Hooks are already called above, so it's safe)
   if (isUserLoading) {
     return (
       <div className="min-h-screen bg-[#070707] flex items-center justify-center font-body">
@@ -128,14 +127,14 @@ export default function GyanSadhanaDashboard() {
     );
   }
 
-  // Auth Gate (After all hooks are declared to ensure stability)
+  // Auth Gate
   if (!user && !isGuest) {
     return <AuthPage onGuestEnter={() => setIsGuest(true)} />;
   }
 
   return (
-    <div className={`flex min-h-screen ${theme === 'dark' ? 'bg-[#070707] text-[#FFFFFF]' : 'bg-slate-50 text-slate-900'} selection:bg-[#07F1D6]/30 font-body transition-colors duration-700`}>
-      {/* Sidebar Navigation - Active Mode */}
+    <div className={`flex min-h-screen ${theme === 'dark' ? 'dark bg-[#070707] text-[#FFFFFF]' : 'bg-slate-50 text-slate-900'} selection:bg-[#07F1D6]/30 font-body transition-colors duration-700`}>
+      {/* Sidebar Navigation */}
       <aside className={`w-28 hidden lg:flex flex-col items-center py-12 ${theme === 'dark' ? 'bg-[#14181B]' : 'bg-white shadow-2xl'} border-r border-[#07F1D6]/10 shrink-0 z-50`}>
         <div className="mb-16 text-[#07F1D6] font-bold text-4xl font-headline tracking-tighter glow-text animate-pulse">GS</div>
         <nav className="flex flex-col gap-10">
@@ -153,7 +152,7 @@ export default function GyanSadhanaDashboard() {
       <main className="flex-1 overflow-auto relative scrollbar-hide">
         {theme === 'dark' && <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-[#07F1D6]/5 blur-[250px] rounded-full -z-10 pointer-events-none animate-pulse" />}
         
-        {/* Header - Advanced Futuristic */}
+        {/* Header */}
         <header className={`h-24 flex items-center justify-between px-10 ${theme === 'dark' ? 'bg-[#14181B]/95' : 'bg-white/95'} backdrop-blur-3xl border-b border-[#07F1D6]/10 sticky top-0 z-50`}>
           <div className="flex items-center gap-10">
             <h1 className="text-3xl font-black font-headline text-[#07F1D6] glow-text flex items-center gap-4">
@@ -169,12 +168,10 @@ export default function GyanSadhanaDashboard() {
           </div>
           
           <div className="flex items-center gap-8">
-            {/* Theme Toggle Active */}
             <Button variant="ghost" size="icon" onClick={toggleTheme} className="text-[#07F1D6] hover:bg-[#07F1D6]/10 rounded-2xl h-14 w-14 border border-white/5 shadow-inner">
               {theme === "dark" ? <Sun className="h-6 w-6" /> : <Moon className="h-6 w-6" />}
             </Button>
 
-            {/* Language Switcher Active (20 Languages) */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="text-[#07F1D6] hover:bg-[#07F1D6]/10 rounded-2xl h-14 w-14 border border-[#07F1D6]/20">
@@ -214,7 +211,7 @@ export default function GyanSadhanaDashboard() {
         </header>
 
         <div className="p-10 space-y-12 max-w-[1800px] mx-auto pb-40">
-          {/* Advanced Search with Live Crawling & Voice */}
+          {/* Search with Live Crawling & Voice */}
           <div className="flex flex-col md:flex-row gap-8 justify-between items-start md:items-center">
             <div className="relative w-full md:max-w-3xl group">
               <Search className="absolute left-8 top-1/2 -translate-y-1/2 h-6 w-6 text-[#07F1D6]/60 transition-colors group-focus-within:text-[#07F1D6]" />
@@ -238,7 +235,6 @@ export default function GyanSadhanaDashboard() {
             </div>
           </div>
 
-          {/* Metric Cards - Real-time Stats */}
           <StatCards data={DASHBOARD_DATA.mainMetrics} />
 
           <div className="grid grid-cols-1 xl:grid-cols-4 gap-12">
@@ -295,7 +291,7 @@ export default function GyanSadhanaDashboard() {
                 </TabsContent>
               </Tabs>
 
-              {/* Quick Action Buttons - Active Gate */}
+              {/* Quick Actions */}
               <div className="grid grid-cols-2 md:grid-cols-5 gap-10 mt-12">
                 {user ? <InstitutionForm /> : (
                   <button onClick={() => toast({variant: "destructive", title: "एक्सेस ब्लॉक", description: "डेटा प्रविष्टि के लिए एडमिन लॉगिन आवश्यक है।"})} className="flex flex-col items-center justify-center p-10 rounded-[3rem] border border-white/10 bg-[#161C21] opacity-50 grayscale cursor-not-allowed group">
@@ -313,10 +309,7 @@ export default function GyanSadhanaDashboard() {
             </div>
 
             <div className="space-y-12">
-              {/* AI Interaction Zone */}
               <AIAgent />
-              
-              {/* Alerts Center - Firestore Driven */}
               <div className={`rounded-[4rem] border border-white/10 shadow-[0_40px_100px_rgba(0,0,0,0.6)] p-12 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white'}`}>
                 <AlertsBanner 
                   alerts={realTimeAlerts && realTimeAlerts.length > 0 
@@ -324,23 +317,11 @@ export default function GyanSadhanaDashboard() {
                     : DASHBOARD_DATA.criticalAlerts.map(a => a.text)} 
                 />
               </div>
-
-              {/* Status Pulse */}
-              <div className={`p-8 rounded-[2.5rem] border border-[#07F1D6]/20 bg-[#07F1D6]/5 flex items-center justify-between`}>
-                <div className="flex items-center gap-4">
-                  <div className="h-4 w-4 bg-[#07F1D6] rounded-full animate-ping" />
-                  <span className="text-[11px] font-black uppercase tracking-widest text-[#07F1D6]">सिस्टम रीयल-टाइम</span>
-                </div>
-                <div className="h-1.5 w-24 bg-white/10 rounded-full overflow-hidden">
-                  <div className="h-full bg-[#07F1D6] w-3/4 animate-pulse" />
-                </div>
-              </div>
             </div>
           </div>
         </div>
       </main>
       
-      {/* Floating AI Sathi - Always Ready */}
       <FloatingAssistant />
     </div>
   );

@@ -86,7 +86,7 @@ export function FloatingAssistant() {
           <CardContent className="p-8 space-y-6 max-h-[500px] overflow-y-auto scrollbar-hide">
             <div className="bg-black/40 rounded-2xl p-4 border border-white/5 text-[12px] text-white/70">
               <Info className="h-4 w-4 text-primary mb-2" />
-              नमस्ते! मैं डैशबोर्ड का उन्नत एआई सहायक हूँ। आप मुझसे किसी भी भारतीय भाषा में डेटा, संस्थानों और रिपोर्टों के बारे में पूछ सकते हैं।
+              नमस्ते! मैं डैशबोर्ड का उन्नत एआई सहायक हूँ। आप मुझसे संस्थानों और डेटा के बारे में पूछ सकते हैं।
             </div>
 
             {messages.map((m, i) => (
