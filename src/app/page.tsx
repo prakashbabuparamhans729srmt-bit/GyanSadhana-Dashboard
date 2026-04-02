@@ -84,6 +84,7 @@ export default function GyanSadhanaDashboard() {
     );
   }
 
+  // Security Gate: Show Login if not authenticated and not in Guest mode
   if (!user && !isGuest) {
     return <AuthPage onGuestEnter={() => setIsGuest(true)} />;
   }
@@ -101,12 +102,15 @@ export default function GyanSadhanaDashboard() {
   const handleVoiceSearch = () => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      toast({ variant: "destructive", title: "त्रुटि", description: "वॉइस सपोर्ट उपलब्ध नहीं है।" });
+      toast({ variant: "destructive", title: "त्रुटि", description: "आपका ब्राउज़र वॉइस सपोर्ट नहीं करता।" });
       return;
     }
     const recognition = new SpeechRecognition();
     recognition.lang = language === 'hi' ? 'hi-IN' : 'en-IN';
-    recognition.onstart = () => setIsListening(true);
+    recognition.onstart = () => {
+      setIsListening(true);
+      toast({ title: "सुन रहा हूँ...", description: "कृपया बोलें।" });
+    };
     recognition.onend = () => setIsListening(false);
     recognition.onresult = (event: any) => {
       const transcript = event.results[0][0].transcript;
@@ -126,7 +130,7 @@ export default function GyanSadhanaDashboard() {
 
   return (
     <div className="flex min-h-screen bg-[#070707] text-[#FFFFFF] selection:bg-[#07F1D6]/30 font-body overflow-hidden">
-      {/* Sidebar Navigation */}
+      {/* Sidebar Navigation - ACTIVE Icons */}
       <aside className="w-24 hidden lg:flex flex-col items-center py-10 bg-[#14181B] border-r border-[#07F1D6]/10 shrink-0 shadow-[4px_0_40px_rgba(0,0,0,0.6)] z-50">
         <div className="mb-12 text-[#07F1D6] font-bold text-3xl font-headline tracking-tighter glow-text animate-pulse">GS</div>
         <nav className="flex flex-col gap-8">
@@ -146,7 +150,7 @@ export default function GyanSadhanaDashboard() {
       <main className="flex-1 overflow-auto bg-gradient-to-b from-[#070707] via-[#0a0a0a] to-[#14181B] relative scrollbar-hide">
         <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[#07F1D6]/5 blur-[180px] rounded-full -z-10 pointer-events-none" />
         
-        {/* Header */}
+        {/* Header with Language Selector */}
         <header className="h-20 flex items-center justify-between px-8 bg-[#14181B]/90 backdrop-blur-3xl border-b border-[#07F1D6]/10 sticky top-0 z-50 shadow-2xl">
           <div className="flex items-center gap-8">
             <h1 className="text-2xl font-black font-headline text-[#07F1D6] glow-text flex items-center gap-3">
@@ -162,6 +166,7 @@ export default function GyanSadhanaDashboard() {
           </div>
           
           <div className="flex items-center gap-6">
+            {/* Language Switcher Dropdown */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="text-[#FFFFFF]/70 hover:text-[#07F1D6] glow-primary transition-all rounded-xl h-12 w-12 bg-white/5 border border-white/5 hover:border-[#07F1D6]/20">
@@ -184,7 +189,7 @@ export default function GyanSadhanaDashboard() {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Button variant="ghost" size="icon" className="text-[#FFFFFF]/70 hover:text-[#07F1D6] relative h-12 w-12 bg-white/5 border border-white/5 rounded-xl transition-all" onClick={() => toast({ title: "सूचनाएं", description: "सभी सिस्टम अलर्ट्स अपडेटेड हैं।" })}>
+            <Button variant="ghost" size="icon" className="text-[#FFFFFF]/70 hover:text-[#07F1D6] relative h-12 w-12 bg-white/5 border border-white/5 rounded-xl transition-all" onClick={() => toast({ title: "सूचनाएं", description: "सभी प्रणाली अलर्ट अपडेटेड हैं।" })}>
               <Bell className="h-5 w-5" />
               <span className="absolute top-3 right-3 h-2.5 w-2.5 bg-[#07F1D6] rounded-full border-2 border-[#14181B] animate-pulse shadow-[0_0_10px_#07F1D6]" />
             </Button>
@@ -200,7 +205,7 @@ export default function GyanSadhanaDashboard() {
         </header>
 
         <div className="p-8 space-y-10 max-w-[1700px] mx-auto pb-32">
-          {/* Advanced Search Bar with Mic */}
+          {/* Advanced Search Bar with Working Mic */}
           <div className="flex flex-col md:flex-row gap-6 justify-between items-start md:items-center">
             <div className="relative w-full md:max-w-2xl group">
               <Search className="absolute left-6 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-[#07F1D6] transition-colors" />
@@ -224,6 +229,7 @@ export default function GyanSadhanaDashboard() {
             </div>
           </div>
 
+          {/* Metric Cards - Dynamic Data */}
           <StatCards data={DASHBOARD_DATA.mainMetrics} />
 
           <div className="grid grid-cols-1 xl:grid-cols-4 gap-10">
@@ -281,10 +287,10 @@ export default function GyanSadhanaDashboard() {
                 </TabsContent>
               </Tabs>
 
-              {/* Quick Action Buttons */}
+              {/* Quick Action Buttons - ACTIVE Icons */}
               <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mt-10">
                 {user ? <InstitutionForm /> : (
-                  <button onClick={() => toast({variant: "destructive", title: "एक्सेस ब्लॉक", description: "डेटा एंट्री के लिए लॉगिन आवश्यक है।"})} className="flex flex-col items-center justify-center p-8 rounded-[2.5rem] border border-white/5 bg-[#161C21] opacity-50 grayscale transition-all shadow-2xl cursor-not-allowed group">
+                  <button onClick={() => toast({variant: "destructive", title: "एक्सेस ब्लॉक", description: "डेटा प्रविष्टि के लिए लॉगिन आवश्यक है।"})} className="flex flex-col items-center justify-center p-8 rounded-[2.5rem] border border-white/5 bg-[#161C21] opacity-50 grayscale transition-all shadow-2xl cursor-not-allowed group">
                     <div className="p-4 rounded-2xl bg-white/5 mb-4">
                       <LogIn className="h-10 w-10 text-white/40 group-hover:scale-110 transition-transform" />
                     </div>
@@ -312,6 +318,8 @@ export default function GyanSadhanaDashboard() {
           </div>
         </div>
       </main>
+      
+      {/* FULL ACTIVE Floating AI Assistant */}
       <FloatingAssistant />
     </div>
   );

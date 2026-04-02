@@ -10,7 +10,7 @@ import { toast } from "@/hooks/use-toast";
 import { aiNaturalLanguageQuery } from "@/ai/flows/ai-natural-language-query";
 
 /**
- * FloatingAssistant - Full Active AI helper with 20 Indian languages and Voice recognition.
+ * FloatingAssistant - Full Active AI helper with 20 Indian languages and Working Voice Mic.
  */
 export function FloatingAssistant() {
   const [isOpen, setIsOpen] = useState(false);
