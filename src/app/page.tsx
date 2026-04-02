@@ -41,7 +41,7 @@ import {
  * Fully Active Flow: Auth -> Real-time Data -> Multi-lang -> Voice AI.
  */
 export default function GyanSadhanaDashboard() {
-  // --- 1. HOOKS (ALL HOOKS AT THE TOP TO PREVENT RENDER ERRORS) ---
+  // --- 1. HOOKS (ALL HOOKS MUST BE AT THE TOP) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -67,8 +67,7 @@ export default function GyanSadhanaDashboard() {
     return DASHBOARD_DATA.topInstitutionsPerformance.filter(inst => 
       inst.name.toLowerCase().includes(query) || 
       inst.status.toLowerCase().includes(query) ||
-      (inst.nirfRank && inst.nirfRank.toString().includes(query)) ||
-      (inst.established && inst.established.toString().includes(query))
+      (inst.nirfRank && inst.nirfRank.toString().includes(query))
     );
   }, [searchQuery]);
 
@@ -112,7 +111,7 @@ export default function GyanSadhanaDashboard() {
     });
   };
 
-  // --- 3. CONDITIONAL RENDERING (AFTER HOOKS) ---
+  // --- 3. CONDITIONAL RENDERING (AFTER ALL HOOKS) ---
   
   if (isUserLoading) {
     return (
