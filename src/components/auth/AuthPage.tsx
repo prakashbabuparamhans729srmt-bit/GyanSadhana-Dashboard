@@ -11,8 +11,8 @@ import { useAuth } from "@/firebase";
 import { toast } from "@/hooks/use-toast";
 
 /**
- * AuthPage - A futuristic login screen for GyanSadhana.
- * Features: Admin Login and Guest Mode access with Neon Effects.
+ * AuthPage - Entrance Gate for GyanSadhana.
+ * High-tech UI featuring Neon glow and Glassmorphism.
  */
 export function AuthPage({ onGuestEnter }: { onGuestEnter: () => void }) {
   const [email, setEmail] = useState("");
@@ -23,18 +23,18 @@ export function AuthPage({ onGuestEnter }: { onGuestEnter: () => void }) {
   const handleAdminLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) {
-      toast({ title: "त्रुटि", description: "कृपया ईमेल और पासवर्ड भरें।" });
+      toast({ variant: "destructive", title: "त्रुटि", description: "कृपया ईमेल और पासवर्ड भरें।" });
       return;
     }
     setLoading(true);
     initiateEmailSignIn(auth, email, password);
-    // Loading state is handled by auth state change or timeout
+    // Success/Failure is handled by auth state observer in Root Layout/Provider
     setTimeout(() => setLoading(false), 3000);
   };
 
   return (
     <div className="min-h-screen bg-[#070707] flex items-center justify-center p-4 relative overflow-hidden font-body">
-      {/* Animated Cyber Background */}
+      {/* Animated Cyber Background Glows */}
       <div className="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] bg-[#07F1D6]/10 blur-[180px] rounded-full animate-pulse" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] bg-[#07F1D6]/5 blur-[180px] rounded-full animate-pulse delay-1000" />
       <div className="absolute inset-0 bg-[url('https://picsum.photos/seed/cyber/1920/1080')] opacity-[0.03] mix-blend-overlay grayscale pointer-events-none" />
@@ -49,7 +49,7 @@ export function AuthPage({ onGuestEnter }: { onGuestEnter: () => void }) {
           <CardTitle className="text-5xl font-black font-headline text-white tracking-tighter glow-text">ज्ञान साधना</CardTitle>
           <div className="flex items-center justify-center gap-2">
             <Sparkles className="h-3 w-3 text-primary animate-pulse" />
-            <p className="text-primary/60 text-[11px] font-black uppercase tracking-[0.4em]">National Education Portal</p>
+            <p className="text-primary/60 text-[11px] font-black uppercase tracking-[0.4em]">Unified Education Hub</p>
             <Sparkles className="h-3 w-3 text-primary animate-pulse" />
           </div>
         </CardHeader>
@@ -57,7 +57,7 @@ export function AuthPage({ onGuestEnter }: { onGuestEnter: () => void }) {
         <CardContent className="pt-12 p-10 space-y-10">
           <form onSubmit={handleAdminLogin} className="space-y-6">
             <div className="space-y-3">
-              <label className="text-[11px] font-black uppercase text-primary/70 tracking-[0.2em] ml-2">ईमेल आईडी</label>
+              <label className="text-[11px] font-black uppercase text-primary/70 tracking-[0.2em] ml-2">प्रशासक ईमेल (Admin Email)</label>
               <div className="relative group">
                 <Mail className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-white/20 group-focus-within:text-primary transition-all" />
                 <Input 
@@ -70,7 +70,7 @@ export function AuthPage({ onGuestEnter }: { onGuestEnter: () => void }) {
               </div>
             </div>
             <div className="space-y-3">
-              <label className="text-[11px] font-black uppercase text-primary/70 tracking-[0.2em] ml-2">सुरक्षा पासवर्ड</label>
+              <label className="text-[11px] font-black uppercase text-primary/70 tracking-[0.2em] ml-2">सुरक्षा पासवर्ड (Security Key)</label>
               <div className="relative group">
                 <Lock className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-white/20 group-focus-within:text-primary transition-all" />
                 <Input 
@@ -89,12 +89,15 @@ export function AuthPage({ onGuestEnter }: { onGuestEnter: () => void }) {
 
           <div className="relative">
             <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-white/10"></span></div>
-            <div className="relative flex justify-center text-[11px] font-black uppercase"><span className="bg-[#161C21] px-6 text-white/30 tracking-widest">अथवा</span></div>
+            <div className="relative flex justify-center text-[11px] font-black uppercase"><span className="bg-[#161C21] px-6 text-white/30 tracking-widest">अथवा (OR)</span></div>
           </div>
 
           <Button 
             variant="outline" 
-            onClick={onGuestEnter}
+            onClick={() => {
+              onGuestEnter();
+              toast({ title: "स्वागत है", description: "आप अतिथि मोड (Guest Mode) में प्रवेश कर रहे हैं।" });
+            }}
             className="w-full border-white/10 bg-white/5 hover:border-primary/40 hover:bg-primary/10 text-white h-16 rounded-2xl group transition-all font-black uppercase tracking-widest text-xs"
           >
             अतिथि मोड (Guest Mode) <Globe className="ml-3 h-5 w-5 group-hover:rotate-180 transition-transform duration-700 text-primary" />

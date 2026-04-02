@@ -11,7 +11,7 @@ import { aiNaturalLanguageQuery } from "@/ai/flows/ai-natural-language-query";
 
 /**
  * FloatingAssistant - A futuristic AI chatbot with real-time voice recognition.
- * Styled with Cyan accents (#07F1D6) and Dark mode (#161C21).
+ * Supports 20 Indian languages and features a Cyan-Neon theme.
  */
 export function FloatingAssistant() {
   const [isOpen, setIsOpen] = useState(false);
@@ -22,6 +22,7 @@ export function FloatingAssistant() {
   const { t, language } = useLanguage();
   const chatEndRef = useRef<HTMLDivElement>(null);
 
+  // Auto-scroll chat to bottom
   useEffect(() => {
     if (chatEndRef.current) {
       chatEndRef.current.scrollIntoView({ behavior: "smooth" });
@@ -35,16 +36,22 @@ export function FloatingAssistant() {
       return;
     }
     const recognition = new SpeechRecognition();
+    // Dynamically set language based on app context
     recognition.lang = language === 'hi' ? 'hi-IN' : 'en-IN';
+    
     recognition.onstart = () => {
       setIsListening(true);
       toast({ title: "सुन रहा हूँ...", description: "कृपया अपना सवाल बोलें।" });
     };
+    
     recognition.onend = () => setIsListening(false);
+    
     recognition.onresult = (event: any) => {
       const transcript = event.results[0][0].transcript;
       setInput(transcript);
+      toast({ title: "वॉइस इनपुट प्राप्त", description: transcript });
     };
+    
     recognition.start();
   };
 
@@ -72,7 +79,7 @@ export function FloatingAssistant() {
                 <Bot className="h-6 w-6 glow-primary" />
                 <span className="absolute -top-1 -right-1 h-2.5 w-2.5 bg-green-500 rounded-full border-2 border-[#14181B] animate-pulse" />
               </div>
-              ज्ञान सारथी (Assistant)
+              ज्ञान सारथी (AI Assistant)
             </CardTitle>
             <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} className="h-10 w-10 text-white/40 hover:text-white hover:bg-white/5 rounded-full transition-all">
               <X className="h-5 w-5" />
@@ -128,8 +135,8 @@ export function FloatingAssistant() {
               </div>
               
               <div className="grid grid-cols-2 gap-3 pb-2">
-                <button onClick={() => { setInput("रैंकिंग कैसे देखें?"); handleSend(); }} className="text-[10px] font-black uppercase tracking-widest bg-white/5 border border-white/5 py-4 px-4 rounded-2xl hover:border-primary/40 hover:text-primary hover:bg-primary/5 transition-all text-white/60">रैंकिंग विश्लेषण</button>
-                <button onClick={() => { setInput("नया कॉलेज कैसे जोड़ें?"); handleSend(); }} className="text-[10px] font-black uppercase tracking-widest bg-white/5 border border-white/5 py-4 px-4 rounded-2xl hover:border-primary/40 hover:text-primary hover:bg-primary/5 transition-all text-white/60">डेटा एंट्री गाइड</button>
+                <button onClick={() => { setInput("रैंकिंग विश्लेषण दिखाएं"); handleSend(); }} className="text-[10px] font-black uppercase tracking-widest bg-white/5 border border-white/5 py-4 px-4 rounded-2xl hover:border-primary/40 hover:text-primary hover:bg-primary/5 transition-all text-white/60">रैंकिंग विश्लेषण</button>
+                <button onClick={() => { setInput("डेटा सबमिट कैसे करें?"); handleSend(); }} className="text-[10px] font-black uppercase tracking-widest bg-white/5 border border-white/5 py-4 px-4 rounded-2xl hover:border-primary/40 hover:text-primary hover:bg-primary/5 transition-all text-white/60">डेटा गाइड</button>
               </div>
             </div>
           </CardContent>
