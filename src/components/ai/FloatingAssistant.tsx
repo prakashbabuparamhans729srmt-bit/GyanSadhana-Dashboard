@@ -18,6 +18,7 @@ export function FloatingAssistant() {
   const { language } = useLanguage();
   const chatEndRef = useRef<HTMLDivElement>(null);
 
+  // Auto scroll to bottom
   useEffect(() => {
     if (chatEndRef.current) {
       chatEndRef.current.scrollIntoView({ behavior: "smooth" });
@@ -86,9 +87,9 @@ export function FloatingAssistant() {
             </div>
 
             {messages.map((m, i) => (
-              <div key={i} className={`p-4 rounded-2xl text-[13px] leading-relaxed animate-in fade-in slide-in-from-top-2 ${m.role === 'user' ? 'bg-primary/10 border border-primary/20 text-white self-end ml-8' : 'bg-black/40 border border-white/5 text-white/90 mr-8'}`}>
+              <div key={i} className={`p-4 rounded-2xl text-[13px] leading-relaxed animate-in fade-in slide-in-from-top-2 flex flex-col ${m.role === 'user' ? 'bg-primary/10 border border-primary/20 text-white self-end ml-8' : 'bg-black/40 border border-white/5 text-white/90 mr-8'}`}>
                 {m.role === 'bot' && <div className="text-[9px] font-black text-primary uppercase tracking-widest mb-2 flex items-center gap-2"><Terminal className="h-3 w-3" /> AI उत्तर</div>}
-                {m.text}
+                <span>{m.text}</span>
               </div>
             ))}
 
