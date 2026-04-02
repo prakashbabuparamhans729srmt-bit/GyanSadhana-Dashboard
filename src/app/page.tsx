@@ -53,7 +53,7 @@ export default function GyanSadhanaDashboard() {
   const [isListening, setIsListening] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
-  // Real-time alerts from Firestore
+  // Real-time alerts from Firestore (Must be above early returns)
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");
@@ -128,7 +128,7 @@ export default function GyanSadhanaDashboard() {
     );
   }
 
-  // Auth Gate
+  // Auth Gate (After all hooks are declared)
   if (!user && !isGuest) {
     return <AuthPage onGuestEnter={() => setIsGuest(true)} />;
   }
@@ -170,7 +170,7 @@ export default function GyanSadhanaDashboard() {
           </div>
           
           <div className="flex items-center gap-6">
-            {/* Theme Toggle Button */}
+            {/* Theme Toggle */}
             <Button variant="ghost" size="icon" onClick={toggleTheme} className="text-[#07F1D6] hover:bg-[#07F1D6]/10 rounded-xl h-12 w-12 border border-white/5">
               {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </Button>
@@ -251,35 +251,35 @@ export default function GyanSadhanaDashboard() {
                   <TabsTrigger value="geo" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-black h-14 rounded-[1.5rem] uppercase tracking-[0.15em] transition-all">{t('tab_map')}</TabsTrigger>
                 </TabsList>
                 
-                <TabsContent value="overview" className="mt-8 animate-in fade-in slide-in-from-bottom-6 duration-700">
+                <TabsContent value="overview" className="mt-8">
                   <InstitutionTable institutions={filteredInstitutions} />
                 </TabsContent>
                 
-                <TabsContent value="research" className="mt-8 animate-in fade-in slide-in-from-bottom-6 duration-700">
+                <TabsContent value="research" className="mt-8">
                   <ResearchMonitoring organizations={DASHBOARD_DATA.researchOrganizationMonitoring} />
                 </TabsContent>
 
-                <TabsContent value="regulatory" className="mt-8 animate-in fade-in slide-in-from-bottom-6 duration-700">
+                <TabsContent value="regulatory" className="mt-8">
                   <RegulatoryDetailed />
                 </TabsContent>
 
-                <TabsContent value="space" className="mt-8 animate-in fade-in slide-in-from-bottom-6 duration-700">
+                <TabsContent value="space" className="mt-8">
                   <IsroMissions />
                 </TabsContent>
 
-                <TabsContent value="placement" className="mt-8 animate-in fade-in slide-in-from-bottom-6 duration-700">
+                <TabsContent value="placement" className="mt-8">
                   <PlacementAnalytics />
                 </TabsContent>
 
-                <TabsContent value="special" className="mt-8 animate-in fade-in slide-in-from-bottom-6 duration-700">
+                <TabsContent value="special" className="mt-8">
                   <SpecialReports />
                 </TabsContent>
 
-                <TabsContent value="geo" className="mt-8 animate-in fade-in slide-in-from-bottom-6 duration-700">
-                  <div className={`p-16 rounded-[3rem] border border-[#07F1D6]/10 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white shadow-2xl'} text-center space-y-10 relative overflow-hidden group`}>
-                    <Globe className="h-28 w-28 text-[#07F1D6] mx-auto animate-spin-slow glow-primary relative z-10" />
-                    <h3 className="text-4xl font-black font-headline relative z-10 uppercase tracking-tighter">{t('tab_map')}</h3>
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 relative z-10">
+                <TabsContent value="geo" className="mt-8">
+                  <div className={`p-16 rounded-[3rem] border border-[#07F1D6]/10 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white shadow-2xl'} text-center space-y-10 relative overflow-hidden`}>
+                    <Globe className="h-28 w-28 text-[#07F1D6] mx-auto animate-spin-slow glow-primary" />
+                    <h3 className="text-4xl font-black font-headline uppercase tracking-tighter">{t('tab_map')}</h3>
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8">
                       {DASHBOARD_DATA.stateWiseHighEducation.map((s, i) => (
                         <div key={i} className={`p-8 rounded-3xl border border-white/5 ${theme === 'dark' ? 'bg-black/40' : 'bg-slate-50'} border-l-4 border-l-[#07F1D6] hover:bg-[#07F1D6]/10 transition-all cursor-pointer shadow-lg`}>
                           <p className="text-[11px] font-black text-[#07F1D6] uppercase mb-3 tracking-widest">{s.state}</p>
@@ -323,7 +323,7 @@ export default function GyanSadhanaDashboard() {
         </div>
       </main>
       
-      {/* Floating AI Assistant with Voice Active */}
+      {/* Floating AI Assistant */}
       <FloatingAssistant />
     </div>
   );

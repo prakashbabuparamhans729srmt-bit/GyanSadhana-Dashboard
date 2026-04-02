@@ -25,11 +25,14 @@ export function FloatingAssistant() {
   }, [messages, loading]);
 
   const handleMic = () => {
+    if (typeof window === "undefined") return;
+    
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
       toast({ variant: "destructive", title: "Error", description: "वॉइस सपोर्ट उपलब्ध नहीं है।" });
       return;
     }
+    
     const recognition = new SpeechRecognition();
     recognition.lang = language === 'hi' ? 'hi-IN' : 'en-IN';
     
@@ -43,6 +46,7 @@ export function FloatingAssistant() {
     recognition.onresult = (event: any) => {
       const transcript = event.results[0][0].transcript;
       setInput(transcript);
+      toast({ title: "वॉइस कैप्चर", description: transcript });
     };
     
     recognition.start();
