@@ -53,14 +53,14 @@ export default function GyanSadhanaDashboard() {
   const [isListening, setIsListening] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
-  // Real-time alerts from Firestore (Must be above early returns)
+  // Real-time alerts from Firestore (Must be above early returns to avoid hook count mismatch)
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");
   }, [db]);
   const { data: realTimeAlerts } = useCollection(alertsQuery);
 
-  // Advanced Search Logic
+  // Advanced Search Logic (Crawls through institutions data)
   const filteredInstitutions = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
     if (!query) return DASHBOARD_DATA.topInstitutionsPerformance;
@@ -114,177 +114,180 @@ export default function GyanSadhanaDashboard() {
 
   // --- 3. RENDERING ---
   
-  // Early return for loading state (Hooks are already called above)
+  // Early return for loading state (Hooks are already called above, so it's safe)
   if (isUserLoading) {
     return (
       <div className="min-h-screen bg-[#070707] flex items-center justify-center font-body">
         <div className="flex flex-col items-center gap-6">
-          <div className="h-16 w-16 bg-[#07F1D6]/10 rounded-[2rem] border border-[#07F1D6]/30 flex items-center justify-center animate-pulse shadow-[0_0_30px_rgba(7,241,214,0.2)]">
-            <ShieldCheck className="h-8 w-8 text-[#07F1D6]" />
+          <div className="h-20 w-20 bg-[#07F1D6]/10 rounded-[2.5rem] border border-[#07F1D6]/30 flex items-center justify-center animate-spin-slow shadow-[0_0_50px_rgba(7,241,214,0.3)]">
+            <ShieldCheck className="h-10 w-10 text-[#07F1D6]" />
           </div>
-          <p className="text-[#07F1D6] font-black uppercase tracking-[0.3em] text-[10px] animate-pulse">प्रणाली सक्रिय हो रही है...</p>
+          <p className="text-[#07F1D6] font-black uppercase tracking-[0.4em] text-[12px] animate-pulse">प्रणाली सक्रिय हो रही है...</p>
         </div>
       </div>
     );
   }
 
-  // Auth Gate (After all hooks are declared)
+  // Auth Gate (After all hooks are declared to ensure stability)
   if (!user && !isGuest) {
     return <AuthPage onGuestEnter={() => setIsGuest(true)} />;
   }
 
   return (
-    <div className={`flex min-h-screen ${theme === 'dark' ? 'bg-[#070707] text-[#FFFFFF]' : 'bg-slate-50 text-slate-900'} selection:bg-[#07F1D6]/30 font-body transition-colors duration-500`}>
-      {/* Sidebar Navigation */}
-      <aside className={`w-24 hidden lg:flex flex-col items-center py-10 ${theme === 'dark' ? 'bg-[#14181B]' : 'bg-white shadow-xl'} border-r border-[#07F1D6]/10 shrink-0 z-50`}>
-        <div className="mb-12 text-[#07F1D6] font-bold text-3xl font-headline tracking-tighter glow-text animate-pulse">GS</div>
-        <nav className="flex flex-col gap-8">
+    <div className={`flex min-h-screen ${theme === 'dark' ? 'bg-[#070707] text-[#FFFFFF]' : 'bg-slate-50 text-slate-900'} selection:bg-[#07F1D6]/30 font-body transition-colors duration-700`}>
+      {/* Sidebar Navigation - Active Mode */}
+      <aside className={`w-28 hidden lg:flex flex-col items-center py-12 ${theme === 'dark' ? 'bg-[#14181B]' : 'bg-white shadow-2xl'} border-r border-[#07F1D6]/10 shrink-0 z-50`}>
+        <div className="mb-16 text-[#07F1D6] font-bold text-4xl font-headline tracking-tighter glow-text animate-pulse">GS</div>
+        <nav className="flex flex-col gap-10">
           <NavItem icon={Home} label={t('home')} active={activeTab === 'overview'} onClick={() => setActiveTab('overview')} theme={theme} />
-          <NavItem icon={University} label={t('university')} active={activeTab === 'overview'} onClick={() => setActiveTab('overview')} theme={theme} />
-          <NavItem icon={GraduationCap} label={t('iit_nit')} active={activeTab === 'placement'} onClick={() => setActiveTab('placement')} theme={theme} />
           <NavItem icon={Microscope} label={t('research')} active={activeTab === 'research'} onClick={() => setActiveTab('research')} theme={theme} />
           <NavItem icon={Rocket} label={t('isro')} active={activeTab === 'space'} onClick={() => setActiveTab('space')} theme={theme} />
           <NavItem icon={ShieldCheck} label={t('ugc')} active={activeTab === 'regulatory'} onClick={() => setActiveTab('regulatory')} theme={theme} />
+          <NavItem icon={GraduationCap} label={t('iit_nit')} active={activeTab === 'placement'} onClick={() => setActiveTab('placement')} theme={theme} />
           <NavItem icon={BarChart3} label={t('reports')} active={activeTab === 'special'} onClick={() => setActiveTab('special')} theme={theme} />
-          <NavItem icon={Settings} label={t('settings')} onClick={() => toast({ title: "सेटिंग्स", description: "प्रणाली प्राथमिकताएं विकल्प।" })} theme={theme} />
+          <NavItem icon={Settings} label={t('settings')} onClick={() => toast({ title: "सेटिंग्स", description: "प्रणाली विन्यास विकल्प।" })} theme={theme} />
         </nav>
       </aside>
 
-      {/* Main Content */}
+      {/* Main Content Area */}
       <main className="flex-1 overflow-auto relative scrollbar-hide">
-        {theme === 'dark' && <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[#07F1D6]/5 blur-[180px] rounded-full -z-10 pointer-events-none" />}
+        {theme === 'dark' && <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-[#07F1D6]/5 blur-[250px] rounded-full -z-10 pointer-events-none animate-pulse" />}
         
-        {/* Header */}
-        <header className={`h-20 flex items-center justify-between px-8 ${theme === 'dark' ? 'bg-[#14181B]/90' : 'bg-white/90'} backdrop-blur-3xl border-b border-[#07F1D6]/10 sticky top-0 z-50`}>
-          <div className="flex items-center gap-8">
-            <h1 className="text-2xl font-black font-headline text-[#07F1D6] glow-text flex items-center gap-3">
-              <span className="text-3xl">📚</span> {t('title')}
+        {/* Header - Advanced Futuristic */}
+        <header className={`h-24 flex items-center justify-between px-10 ${theme === 'dark' ? 'bg-[#14181B]/95' : 'bg-white/95'} backdrop-blur-3xl border-b border-[#07F1D6]/10 sticky top-0 z-50`}>
+          <div className="flex items-center gap-10">
+            <h1 className="text-3xl font-black font-headline text-[#07F1D6] glow-text flex items-center gap-4">
+              <span className="text-4xl">📚</span> {t('title')}
             </h1>
-            <div className={`hidden xl:flex items-center gap-4 text-[11px] font-black text-[#07F1D6] ${theme === 'dark' ? 'bg-[#07F1D6]/5' : 'bg-[#07F1D6]/10'} px-6 py-2.5 rounded-full border border-[#07F1D6]/20 uppercase tracking-widest`}>
-              <Calendar className="h-3.5 w-3.5" />
+            <div className={`hidden xl:flex items-center gap-5 text-[12px] font-black text-[#07F1D6] ${theme === 'dark' ? 'bg-[#07F1D6]/5' : 'bg-[#07F1D6]/10'} px-8 py-3 rounded-full border border-[#07F1D6]/20 uppercase tracking-[0.2em]`}>
+              <Calendar className="h-4 w-4" />
               {DASHBOARD_DATA.date}
               <span className="mx-2 opacity-30">|</span>
-              <User className="h-3.5 w-3.5" />
+              <User className="h-4 w-4" />
               {user ? t('admin') : t('guest')}
             </div>
           </div>
           
-          <div className="flex items-center gap-6">
-            {/* Theme Toggle */}
-            <Button variant="ghost" size="icon" onClick={toggleTheme} className="text-[#07F1D6] hover:bg-[#07F1D6]/10 rounded-xl h-12 w-12 border border-white/5">
-              {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          <div className="flex items-center gap-8">
+            {/* Theme Toggle Active */}
+            <Button variant="ghost" size="icon" onClick={toggleTheme} className="text-[#07F1D6] hover:bg-[#07F1D6]/10 rounded-2xl h-14 w-14 border border-white/5 shadow-inner">
+              {theme === "dark" ? <Sun className="h-6 w-6" /> : <Moon className="h-6 w-6" />}
             </Button>
 
-            {/* Language Switcher */}
+            {/* Language Switcher Active (20 Languages) */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-[#07F1D6] hover:bg-[#07F1D6]/10 rounded-xl h-12 w-12 border border-[#07F1D6]/20">
-                  <Languages className="h-5 w-5" />
+                <Button variant="ghost" size="icon" className="text-[#07F1D6] hover:bg-[#07F1D6]/10 rounded-2xl h-14 w-14 border border-[#07F1D6]/20">
+                  <Languages className="h-6 w-6" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="bg-[#161C21] border-[#07F1D6]/20 text-white max-h-[400px] overflow-y-auto rounded-2xl p-2 shadow-2xl">
+              <DropdownMenuContent className="bg-[#161C21] border-[#07F1D6]/30 text-white max-h-[500px] overflow-y-auto rounded-3xl p-3 shadow-[0_30px_60px_rgba(0,0,0,0.8)]">
                 {languages.map((lang) => (
                   <DropdownMenuItem 
                     key={lang.code} 
-                    className={`hover:bg-[#07F1D6]/10 cursor-pointer rounded-xl px-4 py-3 mb-1 transition-all ${language === lang.code ? 'text-[#07F1D6] font-black' : 'text-white/70'}`}
-                    onClick={() => setLanguage(lang.code)}
+                    className={`hover:bg-[#07F1D6]/20 cursor-pointer rounded-xl px-5 py-4 mb-2 transition-all ${language === lang.code ? 'text-[#07F1D6] font-black bg-[#07F1D6]/10' : 'text-white/70'}`}
+                    onClick={() => {
+                      setLanguage(lang.code);
+                      toast({ title: "भाषा बदली गई", description: lang.native });
+                    }}
                   >
-                    {lang.native} <span className="ml-2 text-[10px] opacity-40 uppercase">{lang.name}</span>
+                    {lang.native} <span className="ml-auto text-[10px] opacity-40 uppercase tracking-widest">{lang.name}</span>
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Button variant="ghost" size="icon" className="text-[#07F1D6] relative h-12 w-12 bg-white/5 border border-white/5 rounded-xl" onClick={() => toast({ title: "सूचनाएं", description: "सभी प्रणाली अलर्ट अपडेटेड हैं।" })}>
-              <Bell className="h-5 w-5" />
-              <span className="absolute top-3 right-3 h-2.5 w-2.5 bg-[#07F1D6] rounded-full animate-pulse" />
+            <Button variant="ghost" size="icon" className="text-[#07F1D6] relative h-14 w-14 bg-white/5 border border-white/5 rounded-2xl" onClick={() => toast({ title: "सूचनाएं", description: "सभी रीयल-टाइम अलर्ट अपडेटेड हैं।" })}>
+              <Bell className="h-6 w-6" />
+              <span className="absolute top-4 right-4 h-3 w-3 bg-[#07F1D6] rounded-full animate-ping" />
+              <span className="absolute top-4 right-4 h-3 w-3 bg-[#07F1D6] rounded-full" />
             </Button>
             
-            <Button variant="ghost" size="sm" onClick={handleLogout} className="h-12 px-6 gap-2 text-red-400 hover:bg-red-400/10 rounded-xl font-black uppercase tracking-widest text-[10px] border border-red-400/10">
-              <LogOut className="h-4 w-4" /> {t('logout')}
+            <Button variant="ghost" size="sm" onClick={handleLogout} className="h-14 px-8 gap-3 text-red-400 hover:bg-red-400/10 rounded-2xl font-black uppercase tracking-widest text-[11px] border border-red-400/20">
+              <LogOut className="h-5 w-5" /> {t('logout')}
             </Button>
             
-            <div className="h-12 w-12 bg-[#07F1D6] text-black rounded-xl flex items-center justify-center border border-[#07F1D6]/40">
-              <User className="h-6 w-6" />
+            <div className="h-14 w-14 bg-[#07F1D6] text-black rounded-2xl flex items-center justify-center border border-[#07F1D6]/50 shadow-lg shadow-[#07F1D6]/20">
+              <User className="h-7 w-7" />
             </div>
           </div>
         </header>
 
-        <div className="p-8 space-y-10 max-w-[1700px] mx-auto pb-32">
-          {/* Advanced Search with Voice Active */}
-          <div className="flex flex-col md:flex-row gap-6 justify-between items-start md:items-center">
-            <div className="relative w-full md:max-w-2xl group">
-              <Search className="absolute left-6 top-1/2 -translate-y-1/2 h-5 w-5 text-[#07F1D6]/60 transition-colors" />
+        <div className="p-10 space-y-12 max-w-[1800px] mx-auto pb-40">
+          {/* Advanced Search with Live Crawling & Voice */}
+          <div className="flex flex-col md:flex-row gap-8 justify-between items-start md:items-center">
+            <div className="relative w-full md:max-w-3xl group">
+              <Search className="absolute left-8 top-1/2 -translate-y-1/2 h-6 w-6 text-[#07F1D6]/60 transition-colors group-focus-within:text-[#07F1D6]" />
               <input 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className={`w-full pl-16 pr-16 h-16 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white border-slate-200 shadow-sm'} border border-white/5 focus:border-[#07F1D6]/40 text-current placeholder:text-muted-foreground rounded-2xl focus:outline-none transition-all font-medium text-sm`} 
+                className={`w-full pl-20 pr-20 h-20 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white border-slate-200 shadow-lg'} border border-white/10 focus:border-[#07F1D6]/60 text-current placeholder:text-muted-foreground/40 rounded-[2rem] focus:outline-none transition-all font-bold text-lg shadow-inner`} 
                 placeholder={t('search')} 
               />
               <button 
                 onClick={handleVoiceSearch}
-                className={`absolute right-6 top-1/2 -translate-y-1/2 p-3 rounded-xl transition-all ${isListening ? 'bg-red-500/20 text-red-500 animate-pulse' : 'text-[#07F1D6] hover:bg-[#07F1D6]/10 bg-white/5'}`}
+                className={`absolute right-8 top-1/2 -translate-y-1/2 p-4 rounded-2xl transition-all ${isListening ? 'bg-red-500/30 text-red-500 animate-pulse' : 'text-[#07F1D6] hover:bg-[#07F1D6]/10 bg-white/5'}`}
               >
-                <Mic className="h-5 w-5" />
+                <Mic className="h-6 w-6" />
               </button>
             </div>
-            <div className="flex items-center gap-4 w-full md:w-auto">
-              <Button variant="outline" className={`h-16 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white shadow-md'} border-white/5 hover:border-[#07F1D6]/40 text-current gap-3 px-8 rounded-2xl transition-all font-black uppercase tracking-widest text-xs`}>
-                <Filter className="h-4 w-4 text-[#07F1D6]" /> {t('filter')}
+            <div className="flex items-center gap-5 w-full md:w-auto">
+              <Button variant="outline" className={`h-20 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white shadow-xl'} border-white/10 hover:border-[#07F1D6]/60 text-current gap-4 px-10 rounded-[2rem] transition-all font-black uppercase tracking-[0.2em] text-xs`}>
+                <Filter className="h-5 w-5 text-[#07F1D6]" /> {t('filter')}
               </Button>
             </div>
           </div>
 
-          {/* Metric Cards */}
+          {/* Metric Cards - Real-time Stats */}
           <StatCards data={DASHBOARD_DATA.mainMetrics} />
 
-          <div className="grid grid-cols-1 xl:grid-cols-4 gap-10">
-            <div className="xl:col-span-3 space-y-10">
+          <div className="grid grid-cols-1 xl:grid-cols-4 gap-12">
+            <div className="xl:col-span-3 space-y-12">
               <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                <TabsList className={`bg-[#161C21] border border-white/5 p-2 rounded-[2rem] h-auto grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2 shadow-2xl`}>
-                  <TabsTrigger value="overview" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-black h-14 rounded-[1.5rem] uppercase tracking-[0.15em] transition-all">{t('tab_inst')}</TabsTrigger>
-                  <TabsTrigger value="research" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-black h-14 rounded-[1.5rem] uppercase tracking-[0.15em] transition-all">{t('tab_research')}</TabsTrigger>
-                  <TabsTrigger value="regulatory" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-black h-14 rounded-[1.5rem] uppercase tracking-[0.15em] transition-all">{t('tab_reg')}</TabsTrigger>
-                  <TabsTrigger value="space" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-black h-14 rounded-[1.5rem] uppercase tracking-[0.15em] transition-all">{t('tab_space')}</TabsTrigger>
-                  <TabsTrigger value="placement" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-black h-14 rounded-[1.5rem] uppercase tracking-[0.15em] transition-all">{t('tab_placement')}</TabsTrigger>
-                  <TabsTrigger value="special" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-black h-14 rounded-[1.5rem] uppercase tracking-[0.15em] transition-all">{t('tab_special')}</TabsTrigger>
-                  <TabsTrigger value="geo" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[10px] font-black h-14 rounded-[1.5rem] uppercase tracking-[0.15em] transition-all">{t('tab_map')}</TabsTrigger>
+                <TabsList className={`bg-[#161C21] border border-white/10 p-3 rounded-[2.5rem] h-auto grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 shadow-[0_30px_60px_rgba(0,0,0,0.5)]`}>
+                  <TabsTrigger value="overview" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[11px] font-black h-16 rounded-[2rem] uppercase tracking-widest transition-all hover:scale-105">{t('tab_inst')}</TabsTrigger>
+                  <TabsTrigger value="research" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[11px] font-black h-16 rounded-[2rem] uppercase tracking-widest transition-all hover:scale-105">{t('tab_research')}</TabsTrigger>
+                  <TabsTrigger value="regulatory" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[11px] font-black h-16 rounded-[2rem] uppercase tracking-widest transition-all hover:scale-105">{t('tab_reg')}</TabsTrigger>
+                  <TabsTrigger value="space" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[11px] font-black h-16 rounded-[2rem] uppercase tracking-widest transition-all hover:scale-105">{t('tab_space')}</TabsTrigger>
+                  <TabsTrigger value="placement" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[11px] font-black h-16 rounded-[2rem] uppercase tracking-widest transition-all hover:scale-105">{t('tab_placement')}</TabsTrigger>
+                  <TabsTrigger value="special" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[11px] font-black h-16 rounded-[2rem] uppercase tracking-widest transition-all hover:scale-105">{t('tab_special')}</TabsTrigger>
+                  <TabsTrigger value="geo" className="data-[state=active]:bg-[#07F1D6] data-[state=active]:text-black text-[11px] font-black h-16 rounded-[2rem] uppercase tracking-widest transition-all hover:scale-105">{t('tab_map')}</TabsTrigger>
                 </TabsList>
                 
-                <TabsContent value="overview" className="mt-8">
+                <TabsContent value="overview" className="mt-10">
                   <InstitutionTable institutions={filteredInstitutions} />
                 </TabsContent>
                 
-                <TabsContent value="research" className="mt-8">
+                <TabsContent value="research" className="mt-10">
                   <ResearchMonitoring organizations={DASHBOARD_DATA.researchOrganizationMonitoring} />
                 </TabsContent>
 
-                <TabsContent value="regulatory" className="mt-8">
+                <TabsContent value="regulatory" className="mt-10">
                   <RegulatoryDetailed />
                 </TabsContent>
 
-                <TabsContent value="space" className="mt-8">
+                <TabsContent value="space" className="mt-10">
                   <IsroMissions />
                 </TabsContent>
 
-                <TabsContent value="placement" className="mt-8">
+                <TabsContent value="placement" className="mt-10">
                   <PlacementAnalytics />
                 </TabsContent>
 
-                <TabsContent value="special" className="mt-8">
+                <TabsContent value="special" className="mt-10">
                   <SpecialReports />
                 </TabsContent>
 
-                <TabsContent value="geo" className="mt-8">
-                  <div className={`p-16 rounded-[3rem] border border-[#07F1D6]/10 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white shadow-2xl'} text-center space-y-10 relative overflow-hidden`}>
-                    <Globe className="h-28 w-28 text-[#07F1D6] mx-auto animate-spin-slow glow-primary" />
-                    <h3 className="text-4xl font-black font-headline uppercase tracking-tighter">{t('tab_map')}</h3>
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8">
+                <TabsContent value="geo" className="mt-10">
+                  <div className={`p-20 rounded-[4rem] border border-[#07F1D6]/20 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white shadow-3xl'} text-center space-y-12 relative overflow-hidden`}>
+                    <Globe className="h-36 w-36 text-[#07F1D6] mx-auto animate-spin-slow glow-primary" />
+                    <h3 className="text-5xl font-black font-headline uppercase tracking-tighter">{t('tab_map')}</h3>
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10">
                       {DASHBOARD_DATA.stateWiseHighEducation.map((s, i) => (
-                        <div key={i} className={`p-8 rounded-3xl border border-white/5 ${theme === 'dark' ? 'bg-black/40' : 'bg-slate-50'} border-l-4 border-l-[#07F1D6] hover:bg-[#07F1D6]/10 transition-all cursor-pointer shadow-lg`}>
-                          <p className="text-[11px] font-black text-[#07F1D6] uppercase mb-3 tracking-widest">{s.state}</p>
-                          <p className="text-3xl font-black">{s.universities} <span className="text-[10px] opacity-40 uppercase">विवि</span></p>
-                          <div className="mt-4 text-2xl">{s.status}</div>
+                        <div key={i} className={`p-10 rounded-[2.5rem] border border-white/10 ${theme === 'dark' ? 'bg-black/40' : 'bg-slate-100'} border-l-8 border-l-[#07F1D6] hover:bg-[#07F1D6]/20 transition-all cursor-pointer shadow-2xl`}>
+                          <p className="text-[12px] font-black text-[#07F1D6] uppercase mb-4 tracking-widest">{s.state}</p>
+                          <p className="text-4xl font-black">{s.universities} <span className="text-[11px] opacity-40 uppercase tracking-widest">विवि</span></p>
+                          <div className="mt-5 text-3xl">{s.status}</div>
                         </div>
                       ))}
                     </div>
@@ -292,38 +295,52 @@ export default function GyanSadhanaDashboard() {
                 </TabsContent>
               </Tabs>
 
-              {/* Quick Action Buttons */}
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mt-10">
+              {/* Quick Action Buttons - Active Gate */}
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-10 mt-12">
                 {user ? <InstitutionForm /> : (
-                  <button onClick={() => toast({variant: "destructive", title: "एक्सेस ब्लॉक", description: "डेटा प्रविष्टि के लिए एडमिन लॉगिन आवश्यक है।"})} className="flex flex-col items-center justify-center p-8 rounded-[2.5rem] border border-white/5 bg-[#161C21] opacity-50 grayscale cursor-not-allowed">
-                    <div className="p-4 rounded-2xl bg-white/5 mb-4">
-                      <LogIn className="h-10 w-10 text-white/40" />
+                  <button onClick={() => toast({variant: "destructive", title: "एक्सेस ब्लॉक", description: "डेटा प्रविष्टि के लिए एडमिन लॉगिन आवश्यक है।"})} className="flex flex-col items-center justify-center p-10 rounded-[3rem] border border-white/10 bg-[#161C21] opacity-50 grayscale cursor-not-allowed group">
+                    <div className="p-6 rounded-3xl bg-white/5 mb-6">
+                      <LogIn className="h-12 w-12 text-white/40" />
                     </div>
-                    <span className="text-[10px] font-black text-white/40 uppercase tracking-widest text-center">लॉगिन आवश्यक</span>
+                    <span className="text-[11px] font-black text-white/40 uppercase tracking-[0.2em] text-center">लॉगिन आवश्यक</span>
                   </button>
                 )}
                 <ActionButton icon={Users} label={t('btn_student_data')} onClick={() => setActiveTab('overview')} theme={theme} />
                 <ActionButton icon={Microscope} label={t('btn_res_proj')} onClick={() => setActiveTab('research')} theme={theme} />
-                <ActionButton icon={TrendingIcon} label={t('btn_rank_upd')} onClick={() => toast({ title: "रैंकिंग अपडेट", description: "NIRF/QS डेटा सिंक सक्रिय।" })} theme={theme} />
+                <ActionButton icon={TrendingIcon} label={t('btn_rank_upd')} onClick={() => toast({ title: "रैंकिंग अपडेट", description: "NIRF/QS रीयल-टाइम डेटा सिंक सक्रिय।" })} theme={theme} />
                 <ActionButton icon={Rocket} label={t('btn_isro_miss')} onClick={() => setActiveTab('space')} theme={theme} />
               </div>
             </div>
 
-            <div className="space-y-10">
+            <div className="space-y-12">
+              {/* AI Interaction Zone */}
               <AIAgent />
-              <div className={`rounded-[3rem] border border-white/5 shadow-2xl p-10 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white'}`}>
+              
+              {/* Alerts Center - Firestore Driven */}
+              <div className={`rounded-[4rem] border border-white/10 shadow-[0_40px_100px_rgba(0,0,0,0.6)] p-12 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white'}`}>
                 <AlertsBanner 
                   alerts={realTimeAlerts && realTimeAlerts.length > 0 
                     ? realTimeAlerts.map(a => `${a.type === 'Critical' ? '🔴' : '🟡'} ${a.title}`) 
                     : DASHBOARD_DATA.criticalAlerts.map(a => a.text)} 
                 />
               </div>
+
+              {/* Status Pulse */}
+              <div className={`p-8 rounded-[2.5rem] border border-[#07F1D6]/20 bg-[#07F1D6]/5 flex items-center justify-between`}>
+                <div className="flex items-center gap-4">
+                  <div className="h-4 w-4 bg-[#07F1D6] rounded-full animate-ping" />
+                  <span className="text-[11px] font-black uppercase tracking-widest text-[#07F1D6]">सिस्टम रीयल-टाइम</span>
+                </div>
+                <div className="h-1.5 w-24 bg-white/10 rounded-full overflow-hidden">
+                  <div className="h-full bg-[#07F1D6] w-3/4 animate-pulse" />
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </main>
       
-      {/* Floating AI Assistant */}
+      {/* Floating AI Sathi - Always Ready */}
       <FloatingAssistant />
     </div>
   );
@@ -334,15 +351,15 @@ function NavItem({ icon: Icon, active = false, label, onClick, theme }: { icon: 
     <div className="relative group">
       <button 
         onClick={onClick}
-        className={`p-5 rounded-2xl transition-all duration-500 border ${
+        className={`p-6 rounded-[2rem] transition-all duration-700 border ${
           active 
-            ? 'bg-[#07F1D6] text-black shadow-[0_0_35px_rgba(7,241,214,0.6)] scale-110' 
+            ? 'bg-[#07F1D6] text-black shadow-[0_0_40px_rgba(7,241,214,0.7)] scale-110 rotate-3' 
             : theme === 'dark' ? 'text-white/40 hover:bg-[#07F1D6]/10 hover:text-[#07F1D6]' : 'text-slate-400 hover:bg-[#07F1D6]/10 hover:text-[#07F1D6]'
         }`}
       >
-        <Icon className="h-7 w-7" />
+        <Icon className="h-8 w-8" />
       </button>
-      <span className="absolute left-full ml-6 px-5 py-3 bg-[#07F1D6] text-black text-[11px] font-black uppercase tracking-widest rounded-2xl opacity-0 group-hover:opacity-100 transition-all z-[100] pointer-events-none shadow-2xl min-w-max">
+      <span className="absolute left-full ml-10 px-6 py-4 bg-[#07F1D6] text-black text-[12px] font-black uppercase tracking-[0.2em] rounded-[1.5rem] opacity-0 group-hover:opacity-100 translate-x-[-20px] group-hover:translate-x-0 transition-all z-[100] pointer-events-none shadow-[0_20px_50px_rgba(7,241,214,0.4)] min-w-max">
         {label}
       </span>
     </div>
@@ -353,12 +370,13 @@ function ActionButton({ icon: Icon, label, onClick, theme }: { icon: any, label:
   return (
     <button 
       onClick={onClick}
-      className={`flex flex-col items-center justify-center p-8 rounded-[2.5rem] border border-white/5 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white shadow-xl'} hover:border-[#07F1D6]/40 hover:translate-y-[-8px] transition-all duration-500 group relative overflow-hidden`}
+      className={`flex flex-col items-center justify-center p-10 rounded-[3.5rem] border border-white/10 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white shadow-2xl'} hover:border-[#07F1D6]/50 hover:translate-y-[-12px] transition-all duration-700 group relative overflow-hidden`}
     >
-      <div className="p-5 rounded-3xl bg-[#07F1D6]/10 mb-4 group-hover:bg-[#07F1D6]/20 transition-all">
-        <Icon className="h-9 w-9 text-[#07F1D6] group-hover:scale-110 transition-transform" />
+      <div className="p-6 rounded-[2rem] bg-[#07F1D6]/10 mb-6 group-hover:bg-[#07F1D6]/20 transition-all group-hover:rotate-12">
+        <Icon className="h-10 w-10 text-[#07F1D6] group-hover:scale-125 transition-transform" />
       </div>
-      <span className="text-[10px] font-black opacity-60 uppercase tracking-[0.25em] group-hover:text-[#07F1D6] transition-colors text-center">{label}</span>
+      <span className="text-[11px] font-black opacity-60 uppercase tracking-[0.3em] group-hover:text-[#07F1D6] transition-colors text-center">{label}</span>
+      <div className="absolute inset-0 bg-gradient-to-tr from-[#07F1D6]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
     </button>
   );
 }
