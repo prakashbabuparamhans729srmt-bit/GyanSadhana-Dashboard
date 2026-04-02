@@ -2,7 +2,7 @@
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { University, Users, Microscope, FileText, ArrowUp } from "lucide-react";
+import { University, Users, Microscope, FileText, ArrowUp, TrendingUp, Zap } from "lucide-react";
 import { AiDashboardSummaryInput } from "@/ai/flows/ai-dashboard-summary";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -22,6 +22,7 @@ export function StatCards({ data }: { data: AiDashboardSummaryInput['mainMetrics
       color: "text-[#07F1D6]",
       borderColor: "border-[#07F1D6]/20",
       glow: "shadow-[0_0_20px_rgba(7,241,214,0.1)]",
+      trend: "up"
     },
     {
       title: t('metrics_students'),
@@ -31,6 +32,7 @@ export function StatCards({ data }: { data: AiDashboardSummaryInput['mainMetrics
       color: "text-[#07F1D6]",
       borderColor: "border-[#07F1D6]/20",
       glow: "shadow-[0_0_20px_rgba(7,241,214,0.1)]",
+      trend: "up"
     },
     {
       title: t('metrics_research'),
@@ -40,6 +42,7 @@ export function StatCards({ data }: { data: AiDashboardSummaryInput['mainMetrics
       color: "text-[#07F1D6]",
       borderColor: "border-[#07F1D6]/20",
       glow: "shadow-[0_0_20px_rgba(7,241,214,0.1)]",
+      trend: "up"
     },
     {
       title: t('metrics_papers'),
@@ -49,6 +52,7 @@ export function StatCards({ data }: { data: AiDashboardSummaryInput['mainMetrics
       color: "text-[#07F1D6]",
       borderColor: "border-[#07F1D6]/20",
       glow: "shadow-[0_0_20px_rgba(7,241,214,0.1)]",
+      trend: "up"
     },
   ];
 
@@ -67,11 +71,14 @@ export function StatCards({ data }: { data: AiDashboardSummaryInput['mainMetrics
                 <card.icon className={`h-7 w-7 ${card.color} group-hover:animate-pulse`} />
               </div>
             </div>
-            <div className="mt-6 flex items-center text-[11px] font-black text-primary/80 uppercase tracking-widest">
-              <div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center mr-2">
-                <ArrowUp className="h-3 w-3" />
+            <div className="mt-6 flex items-center justify-between relative z-10">
+              <div className="flex items-center text-[11px] font-black text-primary/80 uppercase tracking-widest">
+                <div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center mr-2">
+                  <ArrowUp className="h-3 w-3" />
+                </div>
+                <span>{card.change}</span>
               </div>
-              <span>{card.change}</span>
+              <Zap className="h-3.5 w-3.5 text-primary/30 animate-pulse" />
             </div>
           </CardContent>
         </Card>

@@ -41,7 +41,7 @@ import {
  * Fully Active Flow: Auth -> Real-time Data -> Multi-lang -> Voice AI.
  */
 export default function GyanSadhanaDashboard() {
-  // --- 1. HOOKS (ALL HOOKS AT TOP LEVEL TO PREVENT RENDER ERRORS) ---
+  // --- 1. HOOKS (ALL HOOKS MUST BE AT THE TOP LEVEL) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -60,7 +60,7 @@ export default function GyanSadhanaDashboard() {
   }, [db]);
   const { data: realTimeAlerts } = useCollection(alertsQuery);
 
-  // Advanced Search Crawl Logic
+  // Advanced Search Logic
   const filteredInstitutions = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
     if (!query) return DASHBOARD_DATA.topInstitutionsPerformance;
@@ -112,7 +112,9 @@ export default function GyanSadhanaDashboard() {
     });
   };
 
-  // --- 3. CONDITIONAL RENDERING (AFTER ALL HOOKS) ---
+  // --- 3. RENDERING ---
+  
+  // Early return for loading state (Hooks are already called above)
   if (isUserLoading) {
     return (
       <div className="min-h-screen bg-[#070707] flex items-center justify-center font-body">
@@ -126,7 +128,7 @@ export default function GyanSadhanaDashboard() {
     );
   }
 
-  // Security Gate: Land on Login/Signup first
+  // Auth Gate
   if (!user && !isGuest) {
     return <AuthPage onGuestEnter={() => setIsGuest(true)} />;
   }
