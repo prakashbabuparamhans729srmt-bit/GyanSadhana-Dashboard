@@ -41,7 +41,7 @@ import {
  * Fully Active Flow: Auth -> Real-time Data -> Multi-lang -> Voice AI.
  */
 export default function GyanSadhanaDashboard() {
-  // --- 1. HOOKS (ALL HOOKS MUST BE AT TOP LEVEL TO AVOID RENDER ERRORS) ---
+  // --- 1. HOOKS (ALL HOOKS AT TOP LEVEL TO PREVENT RENDER ERRORS) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -53,14 +53,14 @@ export default function GyanSadhanaDashboard() {
   const [isListening, setIsListening] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
-  // Firestore Real-time listener for alerts (Memoized)
+  // Real-time alerts from Firestore
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");
   }, [db]);
   const { data: realTimeAlerts } = useCollection(alertsQuery);
 
-  // Advanced Search Logic (Crawl across institution data)
+  // Advanced Search Crawl Logic
   const filteredInstitutions = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
     if (!query) return DASHBOARD_DATA.topInstitutionsPerformance;
@@ -103,14 +103,6 @@ export default function GyanSadhanaDashboard() {
     recognition.start();
   };
 
-  const handleSidebarAction = (tab: string, label: string) => {
-    setActiveTab(tab);
-    toast({
-      title: `⚡ ${label} सक्रिय`,
-      description: `सिस्टम अब ${label} मोड में है।`,
-    });
-  };
-
   const toggleTheme = () => {
     const newTheme = theme === "dark" ? "light" : "dark";
     setTheme(newTheme);
@@ -134,25 +126,24 @@ export default function GyanSadhanaDashboard() {
     );
   }
 
-  // Security Gate: Show Login if not authenticated and not in Guest mode
+  // Security Gate: Land on Login/Signup first
   if (!user && !isGuest) {
     return <AuthPage onGuestEnter={() => setIsGuest(true)} />;
   }
 
   return (
-    <div className={`flex min-h-screen ${theme === 'dark' ? 'bg-[#070707] text-[#FFFFFF]' : 'bg-white text-slate-900'} selection:bg-[#07F1D6]/30 font-body overflow-hidden transition-colors duration-500`}>
+    <div className={`flex min-h-screen ${theme === 'dark' ? 'bg-[#070707] text-[#FFFFFF]' : 'bg-slate-50 text-slate-900'} selection:bg-[#07F1D6]/30 font-body transition-colors duration-500`}>
       {/* Sidebar Navigation */}
-      <aside className={`w-24 hidden lg:flex flex-col items-center py-10 ${theme === 'dark' ? 'bg-[#14181B]' : 'bg-slate-100'} border-r border-[#07F1D6]/10 shrink-0 shadow-[4px_0_40px_rgba(0,0,0,0.6)] z-50`}>
+      <aside className={`w-24 hidden lg:flex flex-col items-center py-10 ${theme === 'dark' ? 'bg-[#14181B]' : 'bg-white shadow-xl'} border-r border-[#07F1D6]/10 shrink-0 z-50`}>
         <div className="mb-12 text-[#07F1D6] font-bold text-3xl font-headline tracking-tighter glow-text animate-pulse">GS</div>
         <nav className="flex flex-col gap-8">
-          <NavItem icon={Home} label={t('home')} active={activeTab === 'overview'} onClick={() => handleSidebarAction('overview', t('home'))} theme={theme} />
-          <NavItem icon={University} label={t('university')} active={activeTab === 'overview'} onClick={() => handleSidebarAction('overview', t('university'))} theme={theme} />
-          <NavItem icon={GraduationCap} label={t('iit_nit')} active={activeTab === 'placement'} onClick={() => handleSidebarAction('placement', t('iit_nit'))} theme={theme} />
-          <NavItem icon={Landmark} label={t('iim')} active={activeTab === 'placement'} onClick={() => handleSidebarAction('placement', t('iim'))} theme={theme} />
-          <NavItem icon={Microscope} label={t('research')} active={activeTab === 'research'} onClick={() => handleSidebarAction('research', t('research'))} theme={theme} />
-          <NavItem icon={Rocket} label={t('isro')} active={activeTab === 'space'} onClick={() => handleSidebarAction('space', t('isro'))} theme={theme} />
-          <NavItem icon={ShieldCheck} label={t('ugc')} active={activeTab === 'regulatory'} onClick={() => handleSidebarAction('regulatory', t('ugc'))} theme={theme} />
-          <NavItem icon={BarChart3} label={t('reports')} active={activeTab === 'special'} onClick={() => handleSidebarAction('special', t('reports'))} theme={theme} />
+          <NavItem icon={Home} label={t('home')} active={activeTab === 'overview'} onClick={() => setActiveTab('overview')} theme={theme} />
+          <NavItem icon={University} label={t('university')} active={activeTab === 'overview'} onClick={() => setActiveTab('overview')} theme={theme} />
+          <NavItem icon={GraduationCap} label={t('iit_nit')} active={activeTab === 'placement'} onClick={() => setActiveTab('placement')} theme={theme} />
+          <NavItem icon={Microscope} label={t('research')} active={activeTab === 'research'} onClick={() => setActiveTab('research')} theme={theme} />
+          <NavItem icon={Rocket} label={t('isro')} active={activeTab === 'space'} onClick={() => setActiveTab('space')} theme={theme} />
+          <NavItem icon={ShieldCheck} label={t('ugc')} active={activeTab === 'regulatory'} onClick={() => setActiveTab('regulatory')} theme={theme} />
+          <NavItem icon={BarChart3} label={t('reports')} active={activeTab === 'special'} onClick={() => setActiveTab('special')} theme={theme} />
           <NavItem icon={Settings} label={t('settings')} onClick={() => toast({ title: "सेटिंग्स", description: "प्रणाली प्राथमिकताएं विकल्प।" })} theme={theme} />
         </nav>
       </aside>
@@ -162,15 +153,15 @@ export default function GyanSadhanaDashboard() {
         {theme === 'dark' && <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[#07F1D6]/5 blur-[180px] rounded-full -z-10 pointer-events-none" />}
         
         {/* Header */}
-        <header className={`h-20 flex items-center justify-between px-8 ${theme === 'dark' ? 'bg-[#14181B]/90' : 'bg-white/90'} backdrop-blur-3xl border-b border-[#07F1D6]/10 sticky top-0 z-50 shadow-2xl`}>
+        <header className={`h-20 flex items-center justify-between px-8 ${theme === 'dark' ? 'bg-[#14181B]/90' : 'bg-white/90'} backdrop-blur-3xl border-b border-[#07F1D6]/10 sticky top-0 z-50`}>
           <div className="flex items-center gap-8">
             <h1 className="text-2xl font-black font-headline text-[#07F1D6] glow-text flex items-center gap-3">
-              <span className="text-3xl drop-shadow-[0_0_12px_rgba(7,241,214,0.6)]">📚</span> {t('title')}
+              <span className="text-3xl">📚</span> {t('title')}
             </h1>
-            <div className={`hidden xl:flex items-center gap-4 text-[11px] font-black text-[#07F1D6] ${theme === 'dark' ? 'bg-[#07F1D6]/5' : 'bg-[#07F1D6]/10'} px-6 py-2.5 rounded-full border border-[#07F1D6]/20 shadow-inner uppercase tracking-widest`}>
+            <div className={`hidden xl:flex items-center gap-4 text-[11px] font-black text-[#07F1D6] ${theme === 'dark' ? 'bg-[#07F1D6]/5' : 'bg-[#07F1D6]/10'} px-6 py-2.5 rounded-full border border-[#07F1D6]/20 uppercase tracking-widest`}>
               <Calendar className="h-3.5 w-3.5" />
               {DASHBOARD_DATA.date}
-              <span className="mx-2 opacity-30 text-white">|</span>
+              <span className="mx-2 opacity-30">|</span>
               <User className="h-3.5 w-3.5" />
               {user ? t('admin') : t('guest')}
             </div>
@@ -185,19 +176,16 @@ export default function GyanSadhanaDashboard() {
             {/* Language Switcher */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-[#07F1D6] hover:bg-[#07F1D6]/10 rounded-xl h-12 w-12 bg-white/5 border border-[#07F1D6]/20">
+                <Button variant="ghost" size="icon" className="text-[#07F1D6] hover:bg-[#07F1D6]/10 rounded-xl h-12 w-12 border border-[#07F1D6]/20">
                   <Languages className="h-5 w-5" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="bg-[#161C21] border-[#07F1D6]/20 text-white max-h-[400px] overflow-y-auto scrollbar-hide rounded-2xl p-2 shadow-2xl">
+              <DropdownMenuContent className="bg-[#161C21] border-[#07F1D6]/20 text-white max-h-[400px] overflow-y-auto rounded-2xl p-2 shadow-2xl">
                 {languages.map((lang) => (
                   <DropdownMenuItem 
                     key={lang.code} 
-                    className={`hover:bg-[#07F1D6]/10 cursor-pointer rounded-xl px-4 py-3 mb-1 transition-all ${language === lang.code ? 'text-[#07F1D6] font-black bg-[#07F1D6]/5' : 'text-white/70'}`}
-                    onClick={() => {
-                      setLanguage(lang.code);
-                      toast({ title: "भाषा बदली गई", description: lang.native });
-                    }}
+                    className={`hover:bg-[#07F1D6]/10 cursor-pointer rounded-xl px-4 py-3 mb-1 transition-all ${language === lang.code ? 'text-[#07F1D6] font-black' : 'text-white/70'}`}
+                    onClick={() => setLanguage(lang.code)}
                   >
                     {lang.native} <span className="ml-2 text-[10px] opacity-40 uppercase">{lang.name}</span>
                   </DropdownMenuItem>
@@ -207,28 +195,28 @@ export default function GyanSadhanaDashboard() {
 
             <Button variant="ghost" size="icon" className="text-[#07F1D6] relative h-12 w-12 bg-white/5 border border-white/5 rounded-xl" onClick={() => toast({ title: "सूचनाएं", description: "सभी प्रणाली अलर्ट अपडेटेड हैं।" })}>
               <Bell className="h-5 w-5" />
-              <span className="absolute top-3 right-3 h-2.5 w-2.5 bg-[#07F1D6] rounded-full border-2 border-[#14181B] animate-pulse" />
+              <span className="absolute top-3 right-3 h-2.5 w-2.5 bg-[#07F1D6] rounded-full animate-pulse" />
             </Button>
             
             <Button variant="ghost" size="sm" onClick={handleLogout} className="h-12 px-6 gap-2 text-red-400 hover:bg-red-400/10 rounded-xl font-black uppercase tracking-widest text-[10px] border border-red-400/10">
               <LogOut className="h-4 w-4" /> {t('logout')}
             </Button>
             
-            <div className="h-12 w-12 bg-[#07F1D6] text-black rounded-xl flex items-center justify-center border border-[#07F1D6]/40 cursor-pointer hover:scale-110 transition-all">
+            <div className="h-12 w-12 bg-[#07F1D6] text-black rounded-xl flex items-center justify-center border border-[#07F1D6]/40">
               <User className="h-6 w-6" />
             </div>
           </div>
         </header>
 
         <div className="p-8 space-y-10 max-w-[1700px] mx-auto pb-32">
-          {/* Advanced Search with Voice */}
+          {/* Advanced Search with Voice Active */}
           <div className="flex flex-col md:flex-row gap-6 justify-between items-start md:items-center">
             <div className="relative w-full md:max-w-2xl group">
-              <Search className="absolute left-6 top-1/2 -translate-y-1/2 h-5 w-5 text-[#07F1D6]/60 group-focus-within:text-[#07F1D6] transition-colors" />
+              <Search className="absolute left-6 top-1/2 -translate-y-1/2 h-5 w-5 text-[#07F1D6]/60 transition-colors" />
               <input 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className={`w-full pl-16 pr-16 h-16 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-slate-50 border-slate-200'} border border-white/5 focus:border-[#07F1D6]/40 text-current placeholder:text-muted-foreground rounded-2xl focus:outline-none transition-all font-medium text-sm`} 
+                className={`w-full pl-16 pr-16 h-16 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white border-slate-200 shadow-sm'} border border-white/5 focus:border-[#07F1D6]/40 text-current placeholder:text-muted-foreground rounded-2xl focus:outline-none transition-all font-medium text-sm`} 
                 placeholder={t('search')} 
               />
               <button 
@@ -239,7 +227,7 @@ export default function GyanSadhanaDashboard() {
               </button>
             </div>
             <div className="flex items-center gap-4 w-full md:w-auto">
-              <Button variant="outline" className={`h-16 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white shadow-lg'} border-white/5 hover:border-[#07F1D6]/40 text-current gap-3 px-8 rounded-2xl transition-all font-black uppercase tracking-widest text-xs`}>
+              <Button variant="outline" className={`h-16 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white shadow-md'} border-white/5 hover:border-[#07F1D6]/40 text-current gap-3 px-8 rounded-2xl transition-all font-black uppercase tracking-widest text-xs`}>
                 <Filter className="h-4 w-4 text-[#07F1D6]" /> {t('filter')}
               </Button>
             </div>
@@ -312,10 +300,10 @@ export default function GyanSadhanaDashboard() {
                     <span className="text-[10px] font-black text-white/40 uppercase tracking-widest text-center">लॉगिन आवश्यक</span>
                   </button>
                 )}
-                <ActionButton icon={Users} label={t('btn_student_data')} onClick={() => handleSidebarAction('overview', t('btn_student_data'))} theme={theme} />
-                <ActionButton icon={Microscope} label={t('btn_res_proj')} onClick={() => handleSidebarAction('research', t('btn_res_proj'))} theme={theme} />
+                <ActionButton icon={Users} label={t('btn_student_data')} onClick={() => setActiveTab('overview')} theme={theme} />
+                <ActionButton icon={Microscope} label={t('btn_res_proj')} onClick={() => setActiveTab('research')} theme={theme} />
                 <ActionButton icon={TrendingIcon} label={t('btn_rank_upd')} onClick={() => toast({ title: "रैंकिंग अपडेट", description: "NIRF/QS डेटा सिंक सक्रिय।" })} theme={theme} />
-                <ActionButton icon={Rocket} label={t('btn_isro_miss')} onClick={() => handleSidebarAction('space', t('btn_isro_miss'))} theme={theme} />
+                <ActionButton icon={Rocket} label={t('btn_isro_miss')} onClick={() => setActiveTab('space')} theme={theme} />
               </div>
             </div>
 
@@ -333,7 +321,7 @@ export default function GyanSadhanaDashboard() {
         </div>
       </main>
       
-      {/* Floating AI Assistant with Voice */}
+      {/* Floating AI Assistant with Voice Active */}
       <FloatingAssistant />
     </div>
   );

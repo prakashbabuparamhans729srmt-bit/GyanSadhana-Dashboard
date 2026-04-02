@@ -5,15 +5,38 @@
 
 @layer base {
   :root {
+    --background: 210 20% 98%; /* Light Mode BG */
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 173 94% 49%; /* #07F1D6 */
+    --primary-foreground: 0 0% 0%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 173 94% 49%;
+    --accent-foreground: 0 0% 0%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 173 94% 49%;
+    --radius: 1.5rem;
+  }
+
+  .dark {
     --background: 0 0% 3%; /* #070707 */
-    --foreground: 0 0% 100%; /* #FFFFFF */
+    --foreground: 0 0% 100%;
     --card: 207 20% 11%; /* #161C21 */
     --card-foreground: 0 0% 100%;
     --popover: 207 20% 11%;
     --popover-foreground: 0 0% 100%;
-    --primary: 173 94% 49%; /* #07F1D6 */
+    --primary: 173 94% 49%;
     --primary-foreground: 0 0% 0%;
-    --secondary: 206 15% 9%; /* #14181B */
+    --secondary: 206 15% 9%;
     --secondary-foreground: 173 94% 49%;
     --muted: 206 15% 9%;
     --muted-foreground: 0 0% 70%;
@@ -24,16 +47,15 @@
     --border: 207 20% 20%;
     --input: 207 20% 20%;
     --ring: 173 94% 49%;
-    --radius: 1.5rem;
   }
 }
 
 @layer base {
   * {
-    @apply border-border;
+    @apply border-border transition-colors duration-300;
   }
   body {
-    @apply bg-[#070707] text-[#FFFFFF] font-body antialiased;
+    @apply bg-background text-foreground font-body antialiased;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-headline tracking-tighter;
@@ -64,16 +86,6 @@
   border-left: 4px solid #ef4444;
 }
 
-@keyframes pulse-cyan {
-  0% { box-shadow: 0 0 0 0 rgba(7, 241, 214, 0.4); }
-  70% { box-shadow: 0 0 0 15px rgba(7, 241, 214, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(7, 241, 214, 0); }
-}
-
-.animate-pulse-cyan {
-  animation: pulse-cyan 2s infinite;
-}
-
 @keyframes spin-slow {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
@@ -83,23 +95,13 @@
   animation: spin-slow 15s linear infinite;
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-
-.animate-float {
-  animation: float 4s ease-in-out infinite;
-}
-
-/* Custom Scrollbar for Futuristic UI */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #070707;
+  @apply bg-background;
 }
 
 ::-webkit-scrollbar-thumb {

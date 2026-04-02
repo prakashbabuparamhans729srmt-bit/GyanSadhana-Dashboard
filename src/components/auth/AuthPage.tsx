@@ -23,15 +23,13 @@ export function AuthPage({ onGuestEnter }: { onGuestEnter: () => void }) {
       return;
     }
     setLoading(true);
-    // Non-blocking sign in
     initiateEmailSignIn(auth, email, password);
-    // Give some feedback but state change will be handled by provider
     setTimeout(() => setLoading(false), 2000);
   };
 
   return (
     <div className="min-h-screen bg-[#070707] flex items-center justify-center p-6 relative overflow-hidden font-body">
-      {/* Background glow effects */}
+      {/* Dynamic Glow Backgrounds */}
       <div className="absolute top-[-10%] left-[-10%] w-[70%] h-[70%] bg-[#07F1D6]/10 blur-[200px] rounded-full animate-pulse" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[70%] h-[70%] bg-[#07F1D6]/5 blur-[200px] rounded-full animate-pulse delay-1000" />
 
