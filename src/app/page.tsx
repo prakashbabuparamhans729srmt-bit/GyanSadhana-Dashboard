@@ -41,7 +41,7 @@ import {
  * Handles Authentication, Real-time Data Sync, Voice Search, and Multi-language support.
  */
 export default function GyanSadhanaDashboard() {
-  // --- 1. CORE HOOKS (Must remain at the top level to avoid hook order errors) ---
+  // --- 1. CORE HOOKS (Top Level - Never call after conditional returns) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -53,33 +53,52 @@ export default function GyanSadhanaDashboard() {
   const [isListening, setIsListening] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
-  // Real-time alerts synchronization from Firestore
+  // A. Real-time Firestore Queries
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");
   }, [db]);
   const { data: realTimeAlerts } = useCollection(alertsQuery);
 
-  // Real-time Administrative Role Verification (DBAC)
   const adminDocRef = useMemoFirebase(() => {
     if (!db || !user) return null;
     return doc(db, "roles_admin", user.uid);
   }, [db, user]);
   const { data: adminRole } = useDoc(adminDocRef);
+
+  const institutionsQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return collection(db, "institutions");
+  }, [db]);
+  const { data: firestoreInstitutions } = useCollection(institutionsQuery);
+
+  // B. Memoized Data Processing & Searching (Crawling)
+  const displayInstitutions = useMemo(() => {
+    const staticData = DASHBOARD_DATA.topInstitutionsPerformance;
+    // Map Firestore data to table format
+    const liveData = firestoreInstitutions ? firestoreInstitutions.map(inst => ({
+      name: inst.name,
+      established: inst.establishedYear,
+      students: inst.totalStudentsHigherEducation || 0,
+      faculty: inst.totalFaculty || 0,
+      placementPercent: inst.latestPlacementPercentage || 0,
+      nirfRank: inst.nirfRank || 0,
+      status: inst.operationalStatus === "Active" ? "🟢" : "🔴"
+    })) : [];
+    
+    const combined = [...liveData, ...staticData];
+    const query = searchQuery.toLowerCase().trim();
+    
+    if (!query) return combined;
+    return combined.filter(inst => 
+      inst.name.toLowerCase().includes(query) || 
+      inst.status.toLowerCase().includes(query)
+    );
+  }, [searchQuery, firestoreInstitutions]);
+
   const isAdmin = !!adminRole;
 
-  // Search Crawling Logic: Filters institution data in real-time based on query
-  const filteredInstitutions = useMemo(() => {
-    const query = searchQuery.toLowerCase().trim();
-    if (!query) return DASHBOARD_DATA.topInstitutionsPerformance;
-    return DASHBOARD_DATA.topInstitutionsPerformance.filter(inst => 
-      inst.name.toLowerCase().includes(query) || 
-      inst.status.toLowerCase().includes(query) ||
-      (inst.nirfRank && inst.nirfRank.toString().includes(query))
-    );
-  }, [searchQuery]);
-
-  // Theme Sync: Applies dark/light class to document for Tailwind styling
+  // C. Lifecycle & Interaction Handlers
   useEffect(() => {
     if (theme === "dark") {
       document.documentElement.classList.add("dark");
@@ -88,7 +107,6 @@ export default function GyanSadhanaDashboard() {
     }
   }, [theme]);
 
-  // --- 2. CORE HANDLERS ---
   const handleLogout = () => {
     if (isGuest) {
       setIsGuest(false);
@@ -98,9 +116,6 @@ export default function GyanSadhanaDashboard() {
     toast({ title: t('logout'), description: "सफलतापूर्वक प्रस्थान।" });
   };
 
-  /**
-   * handleVoiceSearch: Activates Web Speech API for real-time voice crawling.
-   */
   const handleVoiceSearch = () => {
     if (typeof window === "undefined") return;
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -126,9 +141,8 @@ export default function GyanSadhanaDashboard() {
     setTheme(prev => prev === "dark" ? "light" : "dark");
   };
 
-  // --- 3. CONDITIONAL RENDERING (Renders ONLY after all hooks are initialized) ---
+  // --- 2. CONDITIONAL RENDERING (Safe to return here after all hooks are called) ---
   
-  // A. Loading State (Cyberpunk Spinner)
   if (isUserLoading) {
     return (
       <div className="min-h-screen bg-[#070707] flex items-center justify-center">
@@ -142,15 +156,13 @@ export default function GyanSadhanaDashboard() {
     );
   }
 
-  // B. Authentication Gate (Advanced Login Entry)
   if (!user && !isGuest) {
     return <AuthPage onGuestEnter={() => setIsGuest(true)} />;
   }
 
-  // C. Main Dashboard (Full A to Z Flow)
   return (
     <div className={`flex min-h-screen ${theme === 'dark' ? 'dark bg-[#070707] text-[#FFFFFF]' : 'bg-slate-50 text-slate-900'} font-body transition-colors duration-700 selection:bg-[#07F1D6]/30`}>
-      {/* Sidebar Navigation - Fixed Left */}
+      {/* Sidebar Navigation */}
       <aside className={`w-28 hidden lg:flex flex-col items-center py-12 ${theme === 'dark' ? 'bg-[#14181B]' : 'bg-white shadow-2xl'} border-r border-[#07F1D6]/10 shrink-0 z-50`}>
         <div className="mb-16 text-[#07F1D6] font-bold text-4xl font-headline tracking-tighter glow-text animate-pulse">GS</div>
         <nav className="flex flex-col gap-10">
@@ -165,7 +177,6 @@ export default function GyanSadhanaDashboard() {
 
       {/* Main Content Area */}
       <main className="flex-1 overflow-auto relative">
-        {/* Dynamic Header */}
         <header className={`h-24 flex items-center justify-between px-10 ${theme === 'dark' ? 'bg-[#14181B]/95' : 'bg-white/95'} backdrop-blur-3xl border-b border-[#07F1D6]/10 sticky top-0 z-50`}>
           <div className="flex items-center gap-10">
             <h1 className="text-3xl font-black font-headline text-[#07F1D6] glow-text">
@@ -196,10 +207,7 @@ export default function GyanSadhanaDashboard() {
                   <DropdownMenuItem 
                     key={lang.code} 
                     className={`hover:bg-[#07F1D6]/20 cursor-pointer rounded-xl px-5 py-4 mb-2 ${language === lang.code ? 'text-[#07F1D6] font-black bg-[#07F1D6]/10' : 'text-white/70'}`}
-                    onClick={() => {
-                      setLanguage(lang.code);
-                      toast({ title: "भाषा बदली गई", description: lang.native });
-                    }}
+                    onClick={() => setLanguage(lang.code)}
                   >
                     {lang.native} <span className="ml-auto text-[10px] opacity-40 uppercase tracking-widest">{lang.name}</span>
                   </DropdownMenuItem>
@@ -210,15 +218,11 @@ export default function GyanSadhanaDashboard() {
             <Button variant="ghost" size="sm" onClick={handleLogout} className="h-14 px-8 gap-3 text-red-400 hover:bg-red-400/10 rounded-2xl font-black uppercase tracking-widest text-[11px] border border-red-400/20">
               <LogOut className="h-5 w-5" /> {t('logout')}
             </Button>
-            
-            <div className="h-14 w-14 bg-[#07F1D6] text-black rounded-2xl flex items-center justify-center shadow-lg shadow-[#07F1D6]/20">
-              <User className="h-7 w-7" />
-            </div>
           </div>
         </header>
 
         <div className="p-10 space-y-12 max-w-[1800px] mx-auto pb-40">
-          {/* Active Search & Crawling Section */}
+          {/* Search Section */}
           <div className="flex flex-col md:flex-row gap-8 justify-between items-start md:items-center">
             <div className="relative w-full md:max-w-3xl group">
               <Search className="absolute left-8 top-1/2 -translate-y-1/2 h-6 w-6 text-[#07F1D6]/60 transition-colors group-focus-within:text-[#07F1D6]" />
@@ -256,7 +260,7 @@ export default function GyanSadhanaDashboard() {
                 </TabsList>
                 
                 <TabsContent value="overview" className="mt-10">
-                  <InstitutionTable institutions={filteredInstitutions} />
+                  <InstitutionTable institutions={displayInstitutions} />
                 </TabsContent>
                 
                 <TabsContent value="research" className="mt-10">
@@ -296,19 +300,17 @@ export default function GyanSadhanaDashboard() {
                 </TabsContent>
               </Tabs>
 
-              {/* Action Grid Activation */}
+              {/* Action Buttons */}
               <div className="grid grid-cols-2 md:grid-cols-5 gap-10 mt-12">
                 {isAdmin ? <InstitutionForm /> : (
-                  <button onClick={() => toast({variant: "destructive", title: "एक्सेस ब्लॉक", description: "डेटा एंट्री के लिए एडमिन लॉगिन आवश्यक है।"})} className="flex flex-col items-center justify-center p-10 rounded-[3rem] border border-white/10 bg-[#161C21] opacity-50 grayscale cursor-not-allowed group">
-                    <div className="p-6 rounded-3xl bg-white/5 mb-6">
-                      <ShieldCheck className="h-12 w-12 text-white/40" />
-                    </div>
-                    <span className="text-[11px] font-black text-white/40 uppercase tracking-[0.2em] text-center">प्रशासक लॉगिन आवश्यक</span>
+                  <button onClick={() => toast({variant: "destructive", title: "एक्सेस ब्लॉक", description: "डेटा प्रविष्टि के लिए एडमिन लॉगिन आवश्यक है।"})} className="flex flex-col items-center justify-center p-10 rounded-[3rem] border border-white/10 bg-[#161C21] opacity-50 grayscale cursor-not-allowed">
+                    <ShieldCheck className="h-12 w-12 text-white/40 mb-6" />
+                    <span className="text-[11px] font-black text-white/40 uppercase tracking-[0.2em] text-center">एडमिन एक्सेस आवश्यक</span>
                   </button>
                 )}
                 <ActionButton icon={Users} label={t('btn_student_data')} onClick={() => setActiveTab('overview')} theme={theme} />
                 <ActionButton icon={Microscope} label={t('btn_res_proj')} onClick={() => setActiveTab('research')} theme={theme} />
-                <ActionButton icon={TrendingIcon} label={t('btn_rank_upd')} onClick={() => toast({ title: "NIRF", description: "रैंकिंग डेटा अपडेटेड है।" })} theme={theme} />
+                <ActionButton icon={TrendingIcon} label={t('btn_rank_upd')} onClick={() => toast({ title: "NIRF", description: "डेटा रीयल-टाइम में अपडेटेड है।" })} theme={theme} />
                 <ActionButton icon={Rocket} label={t('btn_isro_miss')} onClick={() => setActiveTab('space')} theme={theme} />
               </div>
             </div>
@@ -323,13 +325,11 @@ export default function GyanSadhanaDashboard() {
         </div>
       </main>
       
-      {/* Floating AI Assistant - Integrated and Active */}
       <FloatingAssistant />
     </div>
   );
 }
 
-/** NavItem: Renders a sidebar navigation button with cyberpunk glow */
 function NavItem({ icon: Icon, active = false, label, onClick, theme }: { icon: any, active?: boolean, label: string, onClick: () => void, theme: string }) {
   return (
     <div className="relative group">
@@ -350,7 +350,6 @@ function NavItem({ icon: Icon, active = false, label, onClick, theme }: { icon: 
   );
 }
 
-/** ActionButton: Renders a quick action card at the bottom of the dashboard */
 function ActionButton({ icon: Icon, label, onClick, theme }: { icon: any, label: string, onClick: () => void, theme: string }) {
   return (
     <button 
