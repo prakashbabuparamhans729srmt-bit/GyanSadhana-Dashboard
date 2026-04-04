@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
@@ -39,7 +38,6 @@ import {
 /**
  * GyanSadhanaDashboard - The main entry point for the "A to Z" application flow.
  * Handles Authentication, Real-time Data Sync, Voice Search, and Multi-language support.
- * All Hooks are placed at the top level to ensure a stable render cycle.
  */
 export default function GyanSadhanaDashboard() {
   // --- 1. CORE HOOKS (MUST REMAIN AT TOP LEVEL) ---
