@@ -18,9 +18,9 @@ import { DASHBOARD_DATA } from "@/app/lib/dashboard-data";
 import { Button } from "@/components/ui/button";
 import { 
   Search, Filter, Users, Microscope, BarChart3, Rocket, 
-  Home, GraduationCap, Settings, Bell, Calendar, User, 
-  LogOut, ShieldCheck, Globe, 
-  TrendingUp as TrendingIcon, Languages, Mic, Moon, Sun
+  Home, GraduationCap, ShieldCheck, Globe, 
+  TrendingUp as TrendingIcon, Languages, Mic, Moon, Sun,
+  LogOut, Calendar, User, Bell
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUser, useAuth, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
