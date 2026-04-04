@@ -22,7 +22,7 @@ import {
   TrendingUp as TrendingIcon, Languages, Mic, Moon, Sun,
   LogOut, Calendar, User, Bell, Activity
 } from "lucide-react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
 import { useUser, useAuth, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
 import { signOut } from "firebase/auth";
 import { collection, doc } from "firebase/firestore";
@@ -42,7 +42,7 @@ import {
  * All Hooks are placed at the top level to ensure a stable render cycle.
  */
 export default function GyanSadhanaDashboard() {
-  // --- 1. CORE HOOKS (TOP LEVEL) ---
+  // --- 1. CORE HOOKS (MUST REMAIN AT TOP LEVEL) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -73,7 +73,7 @@ export default function GyanSadhanaDashboard() {
   }, [db]);
   const { data: firestoreInstitutions } = useCollection(institutionsQuery);
 
-  // B. Unified Data Logic (Merging Live + Static)
+  // B. Unified Data Logic (Merging Live Firestore + Static Dashboard Data)
   const displayInstitutions = useMemo(() => {
     const staticData = DASHBOARD_DATA.topInstitutionsPerformance;
     const liveData = firestoreInstitutions ? firestoreInstitutions.map(inst => ({
@@ -196,7 +196,7 @@ export default function GyanSadhanaDashboard() {
               </h1>
               <div className="flex items-center gap-2 mt-1">
                 <div className="h-1.5 w-1.5 bg-green-500 rounded-full animate-ping" />
-                <span className="text-[9px] font-black text-white/20 uppercase tracking-[0.3em]">System Online: Live Data Fetching</span>
+                <span className="text-[9px] font-black text-white/20 uppercase tracking-[0.3em]">System Online: Live Data Crawling</span>
               </div>
             </div>
             
