@@ -29,7 +29,7 @@ export function FloatingAssistant() {
     
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      toast({ variant: "destructive", title: "Error", description: "वॉइस रिकग्निशन उपलब्ध नहीं है।" });
+      toast({ variant: "destructive", title: "त्रुटि", description: "वॉइस रिकग्निशन उपलब्ध नहीं है।" });
       return;
     }
     
