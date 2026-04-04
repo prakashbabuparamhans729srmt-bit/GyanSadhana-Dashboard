@@ -36,8 +36,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+/**
+ * GyanSadhanaDashboard - The main entry point for the "A to Z" application flow.
+ * Handles Authentication, Real-time Data Sync, Voice Search, and Multi-language support.
+ */
 export default function GyanSadhanaDashboard() {
-  // --- 1. HOOKS (MUST ALWAYS BE AT THE TOP LEVEL) ---
+  // --- 1. CORE HOOKS (Must remain at the top level to avoid hook order errors) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -49,14 +53,14 @@ export default function GyanSadhanaDashboard() {
   const [isListening, setIsListening] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
-  // Real-time alerts from Firestore
+  // Real-time alerts synchronization from Firestore
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");
   }, [db]);
   const { data: realTimeAlerts } = useCollection(alertsQuery);
 
-  // Real-time admin role check
+  // Real-time Administrative Role Verification (DBAC)
   const adminDocRef = useMemoFirebase(() => {
     if (!db || !user) return null;
     return doc(db, "roles_admin", user.uid);
@@ -64,7 +68,7 @@ export default function GyanSadhanaDashboard() {
   const { data: adminRole } = useDoc(adminDocRef);
   const isAdmin = !!adminRole;
 
-  // Search Crawling Logic (Optimized)
+  // Search Crawling Logic: Filters institution data in real-time based on query
   const filteredInstitutions = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
     if (!query) return DASHBOARD_DATA.topInstitutionsPerformance;
@@ -75,6 +79,7 @@ export default function GyanSadhanaDashboard() {
     );
   }, [searchQuery]);
 
+  // Theme Sync: Applies dark/light class to document for Tailwind styling
   useEffect(() => {
     if (theme === "dark") {
       document.documentElement.classList.add("dark");
@@ -83,7 +88,7 @@ export default function GyanSadhanaDashboard() {
     }
   }, [theme]);
 
-  // --- 2. HANDLERS ---
+  // --- 2. CORE HANDLERS ---
   const handleLogout = () => {
     if (isGuest) {
       setIsGuest(false);
@@ -93,6 +98,9 @@ export default function GyanSadhanaDashboard() {
     toast({ title: t('logout'), description: "सफलतापूर्वक प्रस्थान।" });
   };
 
+  /**
+   * handleVoiceSearch: Activates Web Speech API for real-time voice crawling.
+   */
   const handleVoiceSearch = () => {
     if (typeof window === "undefined") return;
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -118,7 +126,9 @@ export default function GyanSadhanaDashboard() {
     setTheme(prev => prev === "dark" ? "light" : "dark");
   };
 
-  // --- 3. CONDITIONAL RENDERING (AFTER ALL HOOKS) ---
+  // --- 3. CONDITIONAL RENDERING (Renders ONLY after all hooks are initialized) ---
+  
+  // A. Loading State (Cyberpunk Spinner)
   if (isUserLoading) {
     return (
       <div className="min-h-screen bg-[#070707] flex items-center justify-center">
@@ -132,13 +142,15 @@ export default function GyanSadhanaDashboard() {
     );
   }
 
+  // B. Authentication Gate (Advanced Login Entry)
   if (!user && !isGuest) {
     return <AuthPage onGuestEnter={() => setIsGuest(true)} />;
   }
 
+  // C. Main Dashboard (Full A to Z Flow)
   return (
     <div className={`flex min-h-screen ${theme === 'dark' ? 'dark bg-[#070707] text-[#FFFFFF]' : 'bg-slate-50 text-slate-900'} font-body transition-colors duration-700 selection:bg-[#07F1D6]/30`}>
-      {/* Sidebar Navigation */}
+      {/* Sidebar Navigation - Fixed Left */}
       <aside className={`w-28 hidden lg:flex flex-col items-center py-12 ${theme === 'dark' ? 'bg-[#14181B]' : 'bg-white shadow-2xl'} border-r border-[#07F1D6]/10 shrink-0 z-50`}>
         <div className="mb-16 text-[#07F1D6] font-bold text-4xl font-headline tracking-tighter glow-text animate-pulse">GS</div>
         <nav className="flex flex-col gap-10">
@@ -153,7 +165,7 @@ export default function GyanSadhanaDashboard() {
 
       {/* Main Content Area */}
       <main className="flex-1 overflow-auto relative">
-        {/* Header */}
+        {/* Dynamic Header */}
         <header className={`h-24 flex items-center justify-between px-10 ${theme === 'dark' ? 'bg-[#14181B]/95' : 'bg-white/95'} backdrop-blur-3xl border-b border-[#07F1D6]/10 sticky top-0 z-50`}>
           <div className="flex items-center gap-10">
             <h1 className="text-3xl font-black font-headline text-[#07F1D6] glow-text">
@@ -206,7 +218,7 @@ export default function GyanSadhanaDashboard() {
         </header>
 
         <div className="p-10 space-y-12 max-w-[1800px] mx-auto pb-40">
-          {/* Search with Live Crawling Activation */}
+          {/* Active Search & Crawling Section */}
           <div className="flex flex-col md:flex-row gap-8 justify-between items-start md:items-center">
             <div className="relative w-full md:max-w-3xl group">
               <Search className="absolute left-8 top-1/2 -translate-y-1/2 h-6 w-6 text-[#07F1D6]/60 transition-colors group-focus-within:text-[#07F1D6]" />
@@ -284,7 +296,7 @@ export default function GyanSadhanaDashboard() {
                 </TabsContent>
               </Tabs>
 
-              {/* Quick Actions Activation */}
+              {/* Action Grid Activation */}
               <div className="grid grid-cols-2 md:grid-cols-5 gap-10 mt-12">
                 {isAdmin ? <InstitutionForm /> : (
                   <button onClick={() => toast({variant: "destructive", title: "एक्सेस ब्लॉक", description: "डेटा एंट्री के लिए एडमिन लॉगिन आवश्यक है।"})} className="flex flex-col items-center justify-center p-10 rounded-[3rem] border border-white/10 bg-[#161C21] opacity-50 grayscale cursor-not-allowed group">
@@ -311,11 +323,13 @@ export default function GyanSadhanaDashboard() {
         </div>
       </main>
       
+      {/* Floating AI Assistant - Integrated and Active */}
       <FloatingAssistant />
     </div>
   );
 }
 
+/** NavItem: Renders a sidebar navigation button with cyberpunk glow */
 function NavItem({ icon: Icon, active = false, label, onClick, theme }: { icon: any, active?: boolean, label: string, onClick: () => void, theme: string }) {
   return (
     <div className="relative group">
@@ -336,6 +350,7 @@ function NavItem({ icon: Icon, active = false, label, onClick, theme }: { icon: 
   );
 }
 
+/** ActionButton: Renders a quick action card at the bottom of the dashboard */
 function ActionButton({ icon: Icon, label, onClick, theme }: { icon: any, label: string, onClick: () => void, theme: string }) {
   return (
     <button 
