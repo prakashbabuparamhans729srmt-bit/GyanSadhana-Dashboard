@@ -41,7 +41,7 @@ import {
  * Handles Authentication, Real-time Data Sync, Voice Search, and Multi-language support.
  */
 export default function GyanSadhanaDashboard() {
-  // --- 1. CORE HOOKS (Top Level - Never call after conditional returns) ---
+  // --- 1. CORE HOOKS (Top Level - NEVER call after conditional returns) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -156,6 +156,7 @@ export default function GyanSadhanaDashboard() {
     );
   }
 
+  // GATEWAY: If no user and not guest, show login
   if (!user && !isGuest) {
     return <AuthPage onGuestEnter={() => setIsGuest(true)} />;
   }
