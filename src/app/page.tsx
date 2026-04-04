@@ -37,7 +37,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export default function GyanSadhanaDashboard() {
-  // --- 1. HOOKS (MUST BE AT THE TOP LEVEL) ---
+  // --- 1. HOOKS (MUST ALWAYS BE AT THE TOP LEVEL) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -64,7 +64,7 @@ export default function GyanSadhanaDashboard() {
   const { data: adminRole } = useDoc(adminDocRef);
   const isAdmin = !!adminRole;
 
-  // Search Crawling Logic
+  // Search Crawling Logic (Optimized)
   const filteredInstitutions = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
     if (!query) return DASHBOARD_DATA.topInstitutionsPerformance;
@@ -123,10 +123,10 @@ export default function GyanSadhanaDashboard() {
     return (
       <div className="min-h-screen bg-[#070707] flex items-center justify-center">
         <div className="flex flex-col items-center gap-6">
-          <div className="h-20 w-20 bg-[#07F1D6]/10 rounded-[2.5rem] border border-[#07F1D6]/30 flex items-center justify-center animate-spin-slow shadow-[0_0_50px_rgba(7,241,214,0.3)]">
-            <ShieldCheck className="h-10 w-10 text-[#07F1D6]" />
+          <div className="h-24 w-24 bg-[#07F1D6]/10 rounded-[2.5rem] border border-[#07F1D6]/30 flex items-center justify-center animate-spin-slow shadow-[0_0_50px_rgba(7,241,214,0.3)]">
+            <ShieldCheck className="h-12 w-12 text-[#07F1D6]" />
           </div>
-          <p className="text-[#07F1D6] font-black uppercase tracking-[0.4em] text-[12px] animate-pulse">डेटा सिंक हो रहा है...</p>
+          <p className="text-[#07F1D6] font-black uppercase tracking-[0.4em] text-[14px] animate-pulse">डेटा सिंक हो रहा है...</p>
         </div>
       </div>
     );
@@ -206,7 +206,7 @@ export default function GyanSadhanaDashboard() {
         </header>
 
         <div className="p-10 space-y-12 max-w-[1800px] mx-auto pb-40">
-          {/* Search with Live Crawling */}
+          {/* Search with Live Crawling Activation */}
           <div className="flex flex-col md:flex-row gap-8 justify-between items-start md:items-center">
             <div className="relative w-full md:max-w-3xl group">
               <Search className="absolute left-8 top-1/2 -translate-y-1/2 h-6 w-6 text-[#07F1D6]/60 transition-colors group-focus-within:text-[#07F1D6]" />
@@ -284,7 +284,7 @@ export default function GyanSadhanaDashboard() {
                 </TabsContent>
               </Tabs>
 
-              {/* Quick Actions */}
+              {/* Quick Actions Activation */}
               <div className="grid grid-cols-2 md:grid-cols-5 gap-10 mt-12">
                 {isAdmin ? <InstitutionForm /> : (
                   <button onClick={() => toast({variant: "destructive", title: "एक्सेस ब्लॉक", description: "डेटा एंट्री के लिए एडमिन लॉगिन आवश्यक है।"})} className="flex flex-col items-center justify-center p-10 rounded-[3rem] border border-white/10 bg-[#161C21] opacity-50 grayscale cursor-not-allowed group">
