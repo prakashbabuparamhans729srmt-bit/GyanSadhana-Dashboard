@@ -20,7 +20,7 @@ import {
   Search, Filter, Users, Microscope, BarChart3, Rocket, 
   Home, GraduationCap, Settings, Bell, Calendar, User, 
   LogOut, University, ShieldCheck, Globe, 
-  TrendingUp as TrendingIcon, Landmark, Languages, Mic, LogIn, Moon, Sun
+  TrendingUp as TrendingIcon, Languages, Mic, Moon, Sun
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
@@ -305,7 +305,7 @@ export default function GyanSadhanaDashboard() {
                 {user ? <InstitutionForm /> : (
                   <button onClick={() => toast({variant: "destructive", title: "एक्सेस ब्लॉक", description: "डेटा प्रविष्टि के लिए एडमिन लॉगिन आवश्यक है।"})} className="flex flex-col items-center justify-center p-10 rounded-[3rem] border border-white/10 bg-[#161C21] opacity-50 grayscale cursor-not-allowed group">
                     <div className="p-6 rounded-3xl bg-white/5 mb-6">
-                      <LogIn className="h-12 w-12 text-white/40" />
+                      <ShieldCheck className="h-12 w-12 text-white/40" />
                     </div>
                     <span className="text-[11px] font-black text-white/40 uppercase tracking-[0.2em] text-center">लॉगिन आवश्यक</span>
                   </button>
