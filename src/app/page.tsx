@@ -22,7 +22,7 @@ import {
   TrendingUp as TrendingIcon, Languages, Mic, Moon, Sun,
   LogOut, Calendar, User, Bell, Activity
 } from "lucide-react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUser, useAuth, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
 import { signOut } from "firebase/auth";
 import { collection, doc } from "firebase/firestore";
