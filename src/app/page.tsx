@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
@@ -41,7 +40,7 @@ import {
  * Fully Active Flow: Auth -> Real-time Data -> Multi-lang -> Voice AI.
  */
 export default function GyanSadhanaDashboard() {
-  // --- 1. HOOKS (ALL HOOKS MUST BE AT THE TOP) ---
+  // --- 1. HOOKS (ALL HOOKS MUST BE AT THE TOP TO AVOID RENDER ERRORS) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -67,9 +66,19 @@ export default function GyanSadhanaDashboard() {
     return DASHBOARD_DATA.topInstitutionsPerformance.filter(inst => 
       inst.name.toLowerCase().includes(query) || 
       inst.status.toLowerCase().includes(query) ||
-      (inst.nirfRank && inst.nirfRank.toString().includes(query))
+      (inst.nirfRank && inst.nirfRank.toString().includes(query)) ||
+      (inst.established && inst.established.toString().includes(query))
     );
   }, [searchQuery]);
+
+  // Sync theme with document for CSS variables
+  useEffect(() => {
+    if (theme === "dark") {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  }, [theme]);
 
   // --- 2. HANDLERS ---
   const handleLogout = () => {
