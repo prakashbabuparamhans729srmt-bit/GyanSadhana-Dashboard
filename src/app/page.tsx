@@ -20,7 +20,7 @@ import {
   Search, Filter, Users, Microscope, BarChart3, Rocket, 
   Home, GraduationCap, ShieldCheck, Globe, 
   TrendingUp as TrendingIcon, Languages, Mic, Moon, Sun,
-  LogOut, Calendar, User, Activity
+  LogOut, Calendar, User, Activity, Bell
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUser, useAuth, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
