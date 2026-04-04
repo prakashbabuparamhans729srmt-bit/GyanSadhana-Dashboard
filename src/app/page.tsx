@@ -23,9 +23,9 @@ import {
   TrendingUp as TrendingIcon, Languages, Mic, Moon, Sun
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useUser, useAuth, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
 import { signOut } from "firebase/auth";
-import { collection } from "firebase/firestore";
+import { collection, doc } from "firebase/firestore";
 import { toast } from "@/hooks/use-toast";
 import { useLanguage } from "@/context/LanguageContext";
 import { languages } from "@/app/lib/translations";
@@ -54,12 +54,20 @@ export default function GyanSadhanaDashboard() {
   const [isListening, setIsListening] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
-  // Real-time alerts from Firestore (Always called to keep hook count stable)
+  // Real-time alerts from Firestore
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");
   }, [db]);
   const { data: realTimeAlerts } = useCollection(alertsQuery);
+
+  // Real-time admin role check
+  const adminDocRef = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return doc(db, "roles_admin", user.uid);
+  }, [db, user]);
+  const { data: adminRole } = useDoc(adminDocRef);
+  const isAdmin = !!adminRole;
 
   // Advanced Search Logic (Crawls through institutions data)
   const filteredInstitutions = useMemo(() => {
@@ -174,7 +182,7 @@ export default function GyanSadhanaDashboard() {
               {DASHBOARD_DATA.date}
               <span className="mx-2 opacity-30">|</span>
               <User className="h-4 w-4" />
-              {user ? t('admin') : t('guest')}
+              {isAdmin ? t('admin') : t('guest')}
             </div>
           </div>
           
@@ -304,12 +312,12 @@ export default function GyanSadhanaDashboard() {
 
               {/* Quick Actions */}
               <div className="grid grid-cols-2 md:grid-cols-5 gap-10 mt-12">
-                {user ? <InstitutionForm /> : (
+                {isAdmin ? <InstitutionForm /> : (
                   <button onClick={() => toast({variant: "destructive", title: "एक्सेस ब्लॉक", description: "डेटा प्रविष्टि के लिए एडमिन लॉगिन आवश्यक है।"})} className="flex flex-col items-center justify-center p-10 rounded-[3rem] border border-white/10 bg-[#161C21] opacity-50 grayscale cursor-not-allowed group">
                     <div className="p-6 rounded-3xl bg-white/5 mb-6">
                       <ShieldCheck className="h-12 w-12 text-white/40" />
                     </div>
-                    <span className="text-[11px] font-black text-white/40 uppercase tracking-[0.2em] text-center">लॉगिन आवश्यक</span>
+                    <span className="text-[11px] font-black text-white/40 uppercase tracking-[0.2em] text-center">प्रशासक लॉगिन आवश्यक</span>
                   </button>
                 )}
                 <ActionButton icon={Users} label={t('btn_student_data')} onClick={() => setActiveTab('overview')} theme={theme} />
