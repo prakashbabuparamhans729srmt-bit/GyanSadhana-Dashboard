@@ -39,9 +39,10 @@ import {
 /**
  * GyanSadhanaDashboard - The primary dashboard component.
  * Fully Active Flow: Auth -> Real-time Data -> Multi-lang -> Voice AI.
+ * Ensure all hooks are at the top level.
  */
 export default function GyanSadhanaDashboard() {
-  // --- 1. HOOKS (ALL HOOKS MUST BE AT THE TOP TO AVOID RENDER ERRORS) ---
+  // --- 1. HOOKS (MUST BE AT THE TOP) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -67,8 +68,7 @@ export default function GyanSadhanaDashboard() {
     return DASHBOARD_DATA.topInstitutionsPerformance.filter(inst => 
       inst.name.toLowerCase().includes(query) || 
       inst.status.toLowerCase().includes(query) ||
-      (inst.nirfRank && inst.nirfRank.toString().includes(query)) ||
-      (inst.established && inst.established.toString().includes(query))
+      (inst.nirfRank && inst.nirfRank.toString().includes(query))
     );
   }, [searchQuery]);
 
@@ -92,6 +92,7 @@ export default function GyanSadhanaDashboard() {
   };
 
   const handleVoiceSearch = () => {
+    if (typeof window === "undefined") return;
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
       toast({ variant: "destructive", title: "त्रुटि", description: "आपका ब्राउज़र वॉइस सपोर्ट नहीं करता।" });
