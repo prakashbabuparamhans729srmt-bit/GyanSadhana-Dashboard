@@ -54,7 +54,7 @@ export default function GyanSadhanaDashboard() {
   const [isListening, setIsListening] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
-  // Real-time alerts from Firestore
+  // Real-time alerts from Firestore (Always called to keep hook count stable)
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");

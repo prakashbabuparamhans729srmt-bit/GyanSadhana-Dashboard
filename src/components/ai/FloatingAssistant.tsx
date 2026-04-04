@@ -29,7 +29,7 @@ export function FloatingAssistant() {
     
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      toast({ variant: "destructive", title: "Error", description: "वॉइस सपोर्ट उपलब्ध नहीं है।" });
+      toast({ variant: "destructive", title: "Error", description: "वॉइस रिकग्निशन उपलब्ध नहीं है।" });
       return;
     }
     
@@ -38,7 +38,7 @@ export function FloatingAssistant() {
     
     recognition.onstart = () => {
       setIsListening(true);
-      toast({ title: "सुन रहा हूँ...", description: "अपना सवाल बोलें।" });
+      toast({ title: "सुन रहा हूँ...", description: "अपना सवाल पूछें।" });
     };
     
     recognition.onend = () => setIsListening(false);
@@ -46,7 +46,6 @@ export function FloatingAssistant() {
     recognition.onresult = (event: any) => {
       const transcript = event.results[0][0].transcript;
       setInput(transcript);
-      toast({ title: "वॉइस कैप्चर", description: transcript });
     };
     
     recognition.start();
@@ -63,7 +62,7 @@ export function FloatingAssistant() {
       const result = await aiNaturalLanguageQuery(userMsg);
       setMessages(prev => [...prev, {role: 'bot', text: result}]);
     } catch (error) {
-      setMessages(prev => [...prev, {role: 'bot', text: "क्षमा करें, रीयल-टाइम एरर हुआ है। पुनः प्रयास करें।"}]);
+      setMessages(prev => [...prev, {role: 'bot', text: "क्षमा करें, रीयल-टाइम प्रोसेसिंग में त्रुटि हुई।"}]);
     } finally {
       setLoading(false);
     }

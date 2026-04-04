@@ -24,6 +24,7 @@ export function AuthPage({ onGuestEnter }: { onGuestEnter: () => void }) {
     }
     setLoading(true);
     initiateEmailSignIn(auth, email, password);
+    // Loading stays true for a bit to show transition, but auth listener in page.tsx will handle the gate
     setTimeout(() => setLoading(false), 2000);
   };
 
@@ -76,7 +77,7 @@ export function AuthPage({ onGuestEnter }: { onGuestEnter: () => void }) {
               </div>
             </div>
             <Button type="submit" disabled={loading} className="w-full bg-[#07F1D6] text-black font-black h-16 rounded-2xl hover:scale-[1.02] transition-all shadow-[0_15px_30px_rgba(7,241,214,0.3)] uppercase tracking-widest text-xs">
-              {loading ? <Loader2 className="animate-spin h-6 w-6" /> : "एडमिन एक्सेस"}
+              {loading ? <Loader2 className="animate-spin h-6 w-6" /> : "प्रवेश करें"}
             </Button>
           </form>
 
