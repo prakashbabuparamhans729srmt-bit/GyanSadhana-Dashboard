@@ -63,7 +63,7 @@ export default function GyanSadhanaDashboard() {
 
   const adminDocRef = useMemoFirebase(() => {
     if (!db || !user) return null;
-    return doc(db, "roles_admin", user.uid);
+    return doc(db, "roles_admin", user?.uid || "placeholder");
   }, [db, user]);
   const { data: adminRole } = useDoc(adminDocRef);
 
