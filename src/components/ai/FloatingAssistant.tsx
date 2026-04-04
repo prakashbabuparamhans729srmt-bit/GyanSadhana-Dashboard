@@ -46,6 +46,7 @@ export function FloatingAssistant() {
     recognition.onresult = (event: any) => {
       const transcript = event.results[0][0].transcript;
       setInput(transcript);
+      toast({ title: "वॉइस इनपुट प्राप्त", description: transcript });
     };
     
     recognition.start();

@@ -24,7 +24,7 @@ export function AuthPage({ onGuestEnter }: { onGuestEnter: () => void }) {
     }
     setLoading(true);
     initiateEmailSignIn(auth, email, password);
-    // Loading stays true for a bit to show transition, but auth listener in page.tsx will handle the gate
+    // Loading stays true to show transition, but auth listener in parent handles state change
     setTimeout(() => setLoading(false), 2000);
   };
 
