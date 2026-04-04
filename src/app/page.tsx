@@ -91,7 +91,7 @@ export default function GyanSadhanaDashboard() {
     if (!query) return combined;
     return combined.filter(inst => 
       inst.name.toLowerCase().includes(query) || 
-      inst.status.toLowerCase().includes(query)
+      (inst.status && inst.status.toLowerCase().includes(query))
     );
   }, [searchQuery, firestoreInstitutions]);
 
