@@ -1,0 +1,23 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "hero-education",
+      "description": "Indian University Campus Architecture",
+      "imageUrl": "https://picsum.photos/seed/edu1/1200/600",
+      "imageHint": "university architecture"
+    },
+    {
+      "id": "research-lab",
+      "description": "Advanced Science Laboratory",
+      "imageUrl": "https://picsum.photos/seed/lab1/800/600",
+      "imageHint": "science laboratory"
+    },
+    {
+      "id": "space-mission",
+      "description": "Rocket Launch Space Mission",
+      "imageUrl": "https://picsum.photos/seed/space1/800/600",
+      "imageHint": "rocket launch"
+    }
+  ]
+}

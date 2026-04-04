@@ -41,7 +41,7 @@ export function InstitutionForm() {
       nirfRank: Number(formData.nirfRank),
       operationalStatus: "Active",
       accreditationStatus: "UGC Approved",
-      stateId: "DL" // Default for prototype
+      stateId: "DL"
     });
 
     toast({

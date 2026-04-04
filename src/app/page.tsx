@@ -41,7 +41,7 @@ import {
  * Handles Authentication, Real-time Data Sync, Voice Search, and Multi-language support.
  */
 export default function GyanSadhanaDashboard() {
-  // --- 1. CORE HOOKS (Top Level - NEVER call after conditional returns) ---
+  // --- 1. CORE HOOKS (ALWAYS AT TOP LEVEL) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -53,7 +53,7 @@ export default function GyanSadhanaDashboard() {
   const [isListening, setIsListening] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
-  // A. Real-time Firestore Queries (Hooks are ALWAYS at the top level)
+  // A. Real-time Firestore Queries
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");
@@ -72,10 +72,9 @@ export default function GyanSadhanaDashboard() {
   }, [db]);
   const { data: firestoreInstitutions } = useCollection(institutionsQuery);
 
-  // B. Memoized Data Processing & Searching (Crawling)
+  // B. Memoized Data Processing & Searching
   const displayInstitutions = useMemo(() => {
     const staticData = DASHBOARD_DATA.topInstitutionsPerformance;
-    // Map Firestore data to table format
     const liveData = firestoreInstitutions ? firestoreInstitutions.map(inst => ({
       name: inst.name,
       established: inst.establishedYear,
@@ -98,7 +97,7 @@ export default function GyanSadhanaDashboard() {
 
   const isAdmin = !!adminRole;
 
-  // C. Lifecycle & Interaction Handlers
+  // C. Lifecycle & Theme
   useEffect(() => {
     if (theme === "dark") {
       document.documentElement.classList.add("dark");
@@ -141,8 +140,7 @@ export default function GyanSadhanaDashboard() {
     setTheme(prev => prev === "dark" ? "light" : "dark");
   };
 
-  // --- 2. CONDITIONAL RENDERING (Safe to return here after all hooks are called) ---
-  
+  // --- 2. CONDITIONAL RETURNS (SAFE AFTER HOOKS) ---
   if (isUserLoading) {
     return (
       <div className="min-h-screen bg-[#070707] flex items-center justify-center">
@@ -156,7 +154,6 @@ export default function GyanSadhanaDashboard() {
     );
   }
 
-  // GATEWAY: If no user and not guest, show login
   if (!user && !isGuest) {
     return <AuthPage onGuestEnter={() => setIsGuest(true)} />;
   }
@@ -223,7 +220,6 @@ export default function GyanSadhanaDashboard() {
         </header>
 
         <div className="p-10 space-y-12 max-w-[1800px] mx-auto pb-40">
-          {/* Search Section */}
           <div className="flex flex-col md:flex-row gap-8 justify-between items-start md:items-center">
             <div className="relative w-full md:max-w-3xl group">
               <Search className="absolute left-8 top-1/2 -translate-y-1/2 h-6 w-6 text-[#07F1D6]/60 transition-colors group-focus-within:text-[#07F1D6]" />
@@ -301,7 +297,6 @@ export default function GyanSadhanaDashboard() {
                 </TabsContent>
               </Tabs>
 
-              {/* Action Buttons */}
               <div className="grid grid-cols-2 md:grid-cols-5 gap-10 mt-12">
                 {isAdmin ? <InstitutionForm /> : (
                   <button onClick={() => toast({variant: "destructive", title: "एक्सेस ब्लॉक", description: "डेटा प्रविष्टि के लिए एडमिन लॉगिन आवश्यक है।"})} className="flex flex-col items-center justify-center p-10 rounded-[3rem] border border-white/10 bg-[#161C21] opacity-50 grayscale cursor-not-allowed">
