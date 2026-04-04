@@ -39,10 +39,10 @@ import {
 /**
  * GyanSadhanaDashboard - The primary dashboard component.
  * Fully Active Flow: Auth -> Real-time Data -> Multi-lang -> Voice AI.
- * Ensure all hooks are at the top level.
+ * All hooks are strictly at the top level to prevent "Rendered fewer hooks" error.
  */
 export default function GyanSadhanaDashboard() {
-  // --- 1. HOOKS (MUST BE AT THE TOP) ---
+  // --- 1. HOOKS (MUST BE AT THE TOP LEVEL) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -68,7 +68,8 @@ export default function GyanSadhanaDashboard() {
     return DASHBOARD_DATA.topInstitutionsPerformance.filter(inst => 
       inst.name.toLowerCase().includes(query) || 
       inst.status.toLowerCase().includes(query) ||
-      (inst.nirfRank && inst.nirfRank.toString().includes(query))
+      (inst.nirfRank && inst.nirfRank.toString().includes(query)) ||
+      (inst.established && inst.established.toString().includes(query))
     );
   }, [searchQuery]);
 
@@ -154,7 +155,7 @@ export default function GyanSadhanaDashboard() {
           <NavItem icon={ShieldCheck} label={t('ugc')} active={activeTab === 'regulatory'} onClick={() => setActiveTab('regulatory')} theme={theme} />
           <NavItem icon={GraduationCap} label={t('iit_nit')} active={activeTab === 'placement'} onClick={() => setActiveTab('placement')} theme={theme} />
           <NavItem icon={BarChart3} label={t('reports')} active={activeTab === 'special'} onClick={() => setActiveTab('special')} theme={theme} />
-          <NavItem icon={Settings} label={t('settings')} onClick={() => toast({ title: "सेटिंग्स", description: "प्रणाली विन्यास विकल्प।" })} theme={theme} />
+          <NavItem icon={Settings} label={t('settings')} onClick={() => toast({ title: "सेटिंग्स", description: "प्रणाली विन्यास विकल्प उपलब्ध नहीं हैं।" })} theme={theme} />
         </nav>
       </aside>
 
