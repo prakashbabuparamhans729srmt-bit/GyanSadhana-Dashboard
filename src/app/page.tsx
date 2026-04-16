@@ -78,7 +78,7 @@ export default function GyanSadhanaDashboard() {
   const displayInstitutions = useMemo(() => {
     const staticData = DASHBOARD_DATA.topInstitutionsPerformance;
     const liveData = firestoreInstitutions ? firestoreInstitutions.map(inst => ({
-      name: inst.name,
+      name: inst.name || "Unknown",
       established: inst.establishedYear,
       students: inst.totalStudentsHigherEducation || 0,
       faculty: inst.totalFaculty || 0,
