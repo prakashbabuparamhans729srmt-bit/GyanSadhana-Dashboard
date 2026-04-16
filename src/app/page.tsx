@@ -41,7 +41,7 @@ import {
  * Handles Authentication, Real-time Data Sync, Voice Search, and Multi-language support.
  */
 export default function GyanSadhanaDashboard() {
-  // --- 1. CORE HOOKS (MUST REMAIN AT TOP LEVEL) ---
+  // --- 1. CORE HOOKS (MUST REMAIN AT TOP LEVEL AND UNCONDITIONAL) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -72,6 +72,8 @@ export default function GyanSadhanaDashboard() {
   }, [db]);
   const { data: firestoreInstitutions } = useCollection(institutionsQuery);
 
+  const isAdmin = !!adminRole;
+
   // B. Unified Data Logic (Merging Live Firestore + Static Dashboard Data)
   const displayInstitutions = useMemo(() => {
     const staticData = DASHBOARD_DATA.topInstitutionsPerformance;
@@ -94,8 +96,6 @@ export default function GyanSadhanaDashboard() {
       (inst.status && inst.status.toLowerCase().includes(query))
     );
   }, [searchQuery, firestoreInstitutions]);
-
-  const isAdmin = !!adminRole;
 
   // C. Theme & UI Effects
   useEffect(() => {
