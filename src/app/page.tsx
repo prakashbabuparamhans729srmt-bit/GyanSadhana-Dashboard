@@ -39,7 +39,8 @@ import {
 
 /**
  * GyanSadhanaDashboard - The main entry point for the "A to Z" application flow.
- * Handles Authentication, Real-time Data Sync, Voice Search, and AI Insights.
+ * This component manages Authentication state, Real-time Firestore sync, 
+ * AI analysis triggers, and the multi-tab futuristic UI.
  */
 export default function GyanSadhanaDashboard() {
   // --- 1. CORE HOOKS (Top Level and Unconditional) ---
@@ -48,6 +49,7 @@ export default function GyanSadhanaDashboard() {
   const db = useFirestore();
   const { t, language, setLanguage } = useLanguage();
   
+  // A. Local State
   const [activeTab, setActiveTab] = useState("overview");
   const [isGuest, setIsGuest] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -56,7 +58,7 @@ export default function GyanSadhanaDashboard() {
   const [aiSummary, setAiSummary] = useState<string | null>(null);
   const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
 
-  // A. Real-time Firestore Queries (Memoized for Stability)
+  // B. Real-time Firestore Queries (Memoized for Stability)
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");
@@ -75,9 +77,9 @@ export default function GyanSadhanaDashboard() {
   }, [db]);
   const { data: firestoreInstitutions } = useCollection(institutionsQuery);
 
+  // C. Derived State (Computed values for UI)
   const isAdmin = !!adminRole;
 
-  // B. Unified Data Logic (Merging Live Firestore + Static Dashboard Data)
   const displayInstitutions = useMemo(() => {
     const staticData = DASHBOARD_DATA.topInstitutionsPerformance;
     const liveData = firestoreInstitutions ? firestoreInstitutions.map(inst => ({
@@ -108,7 +110,8 @@ export default function GyanSadhanaDashboard() {
     return metrics;
   }, [firestoreInstitutions]);
 
-  // C. AI Flow Trigger
+  // --- 2. BUSINESS LOGIC (Handlers) ---
+
   const handleGenerateSummary = async () => {
     setIsGeneratingSummary(true);
     try {
@@ -163,7 +166,6 @@ export default function GyanSadhanaDashboard() {
     }
   };
 
-  // D. Theme & UI Effects
   useEffect(() => {
     if (theme === "dark") {
       document.documentElement.classList.add("dark");
@@ -207,7 +209,8 @@ export default function GyanSadhanaDashboard() {
     recognition.start();
   };
 
-  // --- 2. EARLY RETURNS (Must be after all hooks) ---
+  // --- 3. CONDITIONAL RENDERING ---
+
   if (isUserLoading) {
     return (
       <div className="min-h-screen bg-[#070707] flex items-center justify-center">
@@ -226,9 +229,11 @@ export default function GyanSadhanaDashboard() {
     return <AuthPage onGuestEnter={() => setIsGuest(true)} />;
   }
 
+  // --- 4. MAIN DASHBOARD RENDER ---
+
   return (
     <div className={`flex min-h-screen ${theme === 'dark' ? 'dark bg-[#070707] text-[#FFFFFF]' : 'bg-slate-50 text-slate-900'} font-body transition-colors duration-700`}>
-      {/* Side Navigation */}
+      {/* Side Navigation (Futuristic Minimalist) */}
       <aside className={`w-28 hidden lg:flex flex-col items-center py-12 ${theme === 'dark' ? 'bg-[#14181B]' : 'bg-white shadow-2xl'} border-r border-[#07F1D6]/10 shrink-0 z-50`}>
         <div className="mb-16 text-[#07F1D6] font-bold text-4xl font-headline tracking-tighter glow-text animate-pulse">GS</div>
         <nav className="flex flex-col gap-10">
@@ -246,7 +251,7 @@ export default function GyanSadhanaDashboard() {
         </div>
       </aside>
 
-      {/* Main Content */}
+      {/* Main App Content */}
       <main className="flex-1 overflow-auto relative z-10">
         <header className={`h-24 flex items-center justify-between px-10 ${theme === 'dark' ? 'bg-[#14181B]/95' : 'bg-white/95'} backdrop-blur-3xl border-b border-[#07F1D6]/10 sticky top-0 z-50`}>
           <div className="flex items-center gap-10">
@@ -289,7 +294,7 @@ export default function GyanSadhanaDashboard() {
         </header>
 
         <div className="p-10 space-y-12 max-w-[1800px] mx-auto pb-40">
-          {/* AI Insights Banner */}
+          {/* AI Insights & Master Summary Banner */}
           <div className="relative group">
             <div className="absolute -inset-1 bg-gradient-to-r from-[#07F1D6]/20 to-transparent blur-xl rounded-[4rem] opacity-50 group-hover:opacity-100 transition-opacity" />
             <div className={`relative p-8 md:p-12 rounded-[4rem] border border-[#07F1D6]/20 ${theme === 'dark' ? 'bg-[#161C21]/80' : 'bg-white shadow-xl'} backdrop-blur-3xl overflow-hidden`}>
@@ -300,7 +305,7 @@ export default function GyanSadhanaDashboard() {
                 </div>
                 <div className="flex-1 space-y-6">
                   <h2 className="text-4xl font-black font-headline uppercase tracking-tighter flex items-center gap-4">
-                    AI ज्ञान सारथी <span className="text-[12px] bg-[#07F1D6]/10 text-[#07F1D6] px-4 py-1 rounded-full border border-[#07F1D6]/20">Active</span>
+                    AI ज्ञान सारथी <span className="text-[12px] bg-[#07F1D6]/10 text-[#07F1D6] px-4 py-1 rounded-full border border-[#07F1D6]/20">Neural Engine Active</span>
                   </h2>
                   <p className="text-lg text-muted-foreground font-medium leading-relaxed max-w-4xl">
                     नमस्ते! मैं रीयल-टाइम डेटा का विश्लेषण करके आपको महत्वपूर्ण अंतर्दृष्टि (Insights) प्रदान कर सकता हूँ। नवीनतम डैशबोर्ड सारांश के लिए बटन दबाएं।
@@ -331,7 +336,7 @@ export default function GyanSadhanaDashboard() {
             </div>
           </div>
 
-          {/* Search & Filter */}
+          {/* Search, Voice & Global Stats */}
           <div className="flex flex-col md:flex-row gap-8 justify-between items-start md:items-center">
             <div className="relative w-full md:max-w-4xl">
               <Search className="absolute left-8 top-1/2 -translate-y-1/2 h-7 w-7 text-[#07F1D6]/60" />
@@ -352,6 +357,7 @@ export default function GyanSadhanaDashboard() {
 
           <StatCards data={liveMetrics} />
 
+          {/* Tabs Navigation Sections */}
           <div className="grid grid-cols-1 xl:grid-cols-4 gap-12">
             <div className="xl:col-span-3 space-y-12">
               <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -390,12 +396,12 @@ export default function GyanSadhanaDashboard() {
                 </TabsContent>
 
                 <TabsContent value="geo" className="mt-12">
-                  <div className={`p-24 rounded-[5rem] border border-[#07F1D6]/20 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white'} text-center space-y-16`}>
+                  <div className={`p-24 rounded-[5rem] border border-[#07F1D6]/20 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white'} text-center space-y-16 shadow-2xl`}>
                     <Globe className="h-48 w-48 text-[#07F1D6] mx-auto animate-spin-slow glow-primary" />
                     <h3 className="text-6xl font-black font-headline uppercase tracking-tighter">{t('tab_map')}</h3>
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10">
                       {DASHBOARD_DATA.stateWiseHighEducation.map((s, i) => (
-                        <div key={i} className={`p-10 rounded-[3rem] border border-white/10 ${theme === 'dark' ? 'bg-black/40' : 'bg-slate-100'} border-l-8 border-l-[#07F1D6]`}>
+                        <div key={i} className={`p-10 rounded-[3rem] border border-white/10 ${theme === 'dark' ? 'bg-black/40' : 'bg-slate-100'} border-l-8 border-l-[#07F1D6] transition-all hover:scale-105`}>
                           <p className="text-[12px] font-black text-[#07F1D6] uppercase mb-5">{s.state}</p>
                           <p className="text-5xl font-black">{s.universities} <span className="text-[12px] opacity-40">विवि</span></p>
                           <div className="mt-6 text-4xl">{s.status}</div>
@@ -406,10 +412,10 @@ export default function GyanSadhanaDashboard() {
                 </TabsContent>
               </Tabs>
 
-              {/* Action Toolbar */}
+              {/* Quick Action Toolbar */}
               <div className="grid grid-cols-2 md:grid-cols-5 gap-10 mt-16">
                 {isAdmin ? <InstitutionForm /> : (
-                  <button onClick={() => toast({variant: "destructive", title: "एडमिन एक्सेस आवश्यक है"})} className="flex flex-col items-center justify-center p-12 rounded-[3.5rem] border border-white/10 bg-[#161C21] opacity-50 cursor-not-allowed">
+                  <button onClick={() => toast({variant: "destructive", title: "एडमिन एक्सेस आवश्यक है", description: "संस्थान जोड़ने के लिए लॉगिन करें।"})} className="flex flex-col items-center justify-center p-12 rounded-[3.5rem] border border-white/10 bg-[#161C21] opacity-50 cursor-not-allowed">
                     <ShieldCheck className="h-14 w-14 text-white/40 mb-8" />
                     <span className="text-[11px] font-black text-white/40 uppercase tracking-[0.3em] text-center">Admin Mode Required</span>
                   </button>
@@ -421,7 +427,7 @@ export default function GyanSadhanaDashboard() {
               </div>
             </div>
 
-            {/* Sidebar Widgets */}
+            {/* Sidebar Widgets (AI & Alerts) */}
             <div className="space-y-12">
               <AIAgent />
               <div className={`rounded-[4rem] border border-white/10 shadow-2xl p-12 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white'} relative overflow-hidden group`}>
@@ -432,10 +438,13 @@ export default function GyanSadhanaDashboard() {
         </div>
       </main>
       
+      {/* Persistent AI Assistant */}
       <FloatingAssistant />
     </div>
   );
 }
+
+// --- SUB-COMPONENTS (Pure View Logic) ---
 
 function NavItem({ icon: Icon, active = false, label, onClick, theme }: { icon: any, active?: boolean, label: string, onClick: () => void, theme: string }) {
   return (
