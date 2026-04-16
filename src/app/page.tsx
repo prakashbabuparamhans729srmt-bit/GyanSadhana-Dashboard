@@ -39,11 +39,10 @@ import {
 
 /**
  * GyanSadhanaDashboard - The main entry point for the "A to Z" application flow.
- * This component manages Authentication state, Real-time Firestore sync, 
- * AI analysis triggers, and the multi-tab futuristic UI.
+ * Manages Authentication, Real-time Firestore sync, AI analysis, and futuristic UI.
  */
 export default function GyanSadhanaDashboard() {
-  // --- 1. CORE HOOKS (Must be at the top level and unconditional) ---
+  // --- 1. CORE HOOKS (Top-level and Unconditional) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -58,7 +57,7 @@ export default function GyanSadhanaDashboard() {
   const [aiSummary, setAiSummary] = useState<string | null>(null);
   const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
 
-  // Memoized Firestore Queries
+  // Memoized Firestore Queries (Must be stable)
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");
@@ -80,6 +79,7 @@ export default function GyanSadhanaDashboard() {
   // Derived State
   const isAdmin = !!adminRole;
 
+  // Memoized derived data to prevent unnecessary re-renders
   const displayInstitutions = useMemo(() => {
     const staticData = DASHBOARD_DATA.topInstitutionsPerformance;
     const liveData = firestoreInstitutions ? firestoreInstitutions.map(inst => ({
@@ -110,7 +110,7 @@ export default function GyanSadhanaDashboard() {
     return metrics;
   }, [firestoreInstitutions]);
 
-  // Effects
+  // Effects for Theme
   useEffect(() => {
     if (theme === "dark") {
       document.documentElement.classList.add("dark");
@@ -168,6 +168,7 @@ export default function GyanSadhanaDashboard() {
       setAiSummary(result);
       toast({ title: "सारांश तैयार", description: "AI द्वारा डैशबोर्ड का संक्षिप्त विश्लेषण तैयार है।" });
     } catch (error) {
+      console.error(error);
       toast({ variant: "destructive", title: "त्रुटि", description: "AI सारांश जनरेट करने में विफल।" });
     } finally {
       setIsGeneratingSummary(false);
@@ -189,7 +190,7 @@ export default function GyanSadhanaDashboard() {
 
   const handleVoiceSearch = () => {
     if (typeof window === "undefined") return;
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition || (window as any).webkitRecognition;
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
       toast({ variant: "destructive", title: "त्रुटि", description: "वॉइस रिकग्निशन उपलब्ध नहीं है।" });
       return;
@@ -209,7 +210,7 @@ export default function GyanSadhanaDashboard() {
     recognition.start();
   };
 
-  // --- 3. CONDITIONAL RENDERING (After all hooks) ---
+  // --- 2. CONDITIONAL RENDERING (Must be after all hooks) ---
   if (isUserLoading) {
     return (
       <div className="min-h-screen bg-[#070707] flex items-center justify-center">
@@ -224,6 +225,7 @@ export default function GyanSadhanaDashboard() {
     );
   }
 
+  // Show AuthPage if not logged in and not guest
   if (!user && !isGuest) {
     return <AuthPage onGuestEnter={() => setIsGuest(true)} />;
   }
@@ -454,6 +456,9 @@ function NavItem({ icon: Icon, active = false, label, onClick, theme }: { icon: 
       >
         <Icon className="h-9 w-9" />
       </button>
+      <div className="absolute left-full ml-4 top-1/2 -translate-y-1/2 bg-black text-white text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-[100] border border-[#07F1D6]/20">
+        {label}
+      </div>
     </div>
   );
 }

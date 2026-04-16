@@ -24,7 +24,7 @@ export function AuthPage({ onGuestEnter }: { onGuestEnter: () => void }) {
     }
     setLoading(true);
     try {
-      // initiateEmailSignIn is non-blocking but we catch instant errors here
+      // initiateEmailSignIn is non-blocking but triggers onAuthStateChanged
       initiateEmailSignIn(auth, email, password);
       toast({ title: "प्रवेश प्रक्रिया", description: "प्रमाणीकरण जांच जारी है..." });
     } catch (error: any) {
@@ -32,7 +32,7 @@ export function AuthPage({ onGuestEnter }: { onGuestEnter: () => void }) {
       setLoading(false);
     }
     
-    // UI reset if it stays loading too long
+    // Safety timeout to reset button if no state change occurs
     setTimeout(() => setLoading(false), 3000);
   };
 
