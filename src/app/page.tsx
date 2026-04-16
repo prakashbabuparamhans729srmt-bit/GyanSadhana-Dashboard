@@ -17,10 +17,10 @@ import { FloatingAssistant } from "@/components/ai/FloatingAssistant";
 import { DASHBOARD_DATA } from "@/app/lib/dashboard-data";
 import { Button } from "@/components/ui/button";
 import { 
-  Search, Filter, Users, Microscope, BarChart3, Rocket, 
+  Search, Users, Microscope, BarChart3, Rocket, 
   Home, GraduationCap, ShieldCheck, Globe, 
   TrendingUp as TrendingIcon, Languages, Mic, Moon, Sun,
-  LogOut, Calendar, User, Activity, Bell
+  LogOut, Calendar, User, Activity
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUser, useAuth, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
@@ -41,7 +41,7 @@ import {
  * Handles Authentication, Real-time Data Sync, Voice Search, and Multi-language support.
  */
 export default function GyanSadhanaDashboard() {
-  // --- 1. CORE HOOKS (MUST REMAIN AT TOP LEVEL) ---
+  // --- 1. CORE HOOKS (MUST REMAIN AT TOP LEVEL TO AVOID CONDITIONAL HOOK ERRORS) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -137,7 +137,7 @@ export default function GyanSadhanaDashboard() {
     recognition.start();
   };
 
-  // --- 2. CONDITIONAL RENDER (AFTER ALL HOOKS) ---
+  // --- 2. CONDITIONAL RENDER (AFTER ALL HOOKS TO PREVENT RENDERING FEWER HOOKS ERRORS) ---
   if (isUserLoading) {
     return (
       <div className="min-h-screen bg-[#070707] flex items-center justify-center">
