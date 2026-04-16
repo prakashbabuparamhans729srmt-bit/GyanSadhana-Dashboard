@@ -10,13 +10,22 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { AiDashboardSummaryInput } from "@/ai/flows/ai-dashboard-summary";
+
+interface InstitutionRow {
+  name: string;
+  established?: number;
+  students: number;
+  faculty?: number;
+  placementPercent?: number | null;
+  nirfRank?: number | null;
+  status: string;
+}
 
 /**
  * InstitutionTable - Displays institutional data in a high-contrast futuristic table.
  * Supports real-time status indicators (Live vs Risk).
  */
-export function InstitutionTable({ institutions }: { institutions: AiDashboardSummaryInput['topInstitutionsPerformance'] }) {
+export function InstitutionTable({ institutions }: { institutions: InstitutionRow[] }) {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "🟢": return "text-primary border-primary/30 bg-primary/5";
@@ -54,9 +63,9 @@ export function InstitutionTable({ institutions }: { institutions: AiDashboardSu
             {institutions.map((inst, idx) => (
               <TableRow key={idx} className={`border-white/5 hover:bg-primary/5 transition-all duration-300 group cursor-pointer ${inst.status === '🔴' ? 'risk-bg' : ''}`}>
                 <TableCell className="font-bold text-white/90 py-8 pl-10 group-hover:text-primary transition-colors text-lg">{inst.name}</TableCell>
-                <TableCell className="text-center text-white/40 font-bold">{(inst as any).established || "-"}</TableCell>
+                <TableCell className="text-center text-white/40 font-bold">{inst.established || "-"}</TableCell>
                 <TableCell className="text-center text-white/40 font-bold">{inst.students.toLocaleString()}</TableCell>
-                <TableCell className="text-center text-white/40 font-bold">{(inst as any).faculty || "-"}</TableCell>
+                <TableCell className="text-center text-white/40 font-bold">{inst.faculty || "-"}</TableCell>
                 <TableCell className="text-center">
                   <span className="text-primary font-black text-lg">{inst.placementPercent ? `${inst.placementPercent}%` : "N/A"}</span>
                 </TableCell>
