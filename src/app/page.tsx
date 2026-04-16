@@ -41,7 +41,7 @@ import {
  * Handles Authentication, Real-time Data Sync, Voice Search, and Multi-language support.
  */
 export default function GyanSadhanaDashboard() {
-  // --- 1. CORE HOOKS (MUST REMAIN AT TOP LEVEL AND UNCONDITIONAL) ---
+  // --- 1. CORE HOOKS (Top Level and Unconditional) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -97,6 +97,14 @@ export default function GyanSadhanaDashboard() {
     );
   }, [searchQuery, firestoreInstitutions]);
 
+  const liveMetrics = useMemo(() => {
+    const metrics = { ...DASHBOARD_DATA.mainMetrics };
+    if (firestoreInstitutions) {
+      metrics.totalInstitutions = DASHBOARD_DATA.mainMetrics.totalInstitutions + firestoreInstitutions.length;
+    }
+    return metrics;
+  }, [firestoreInstitutions]);
+
   // C. Theme & UI Effects
   useEffect(() => {
     if (theme === "dark") {
@@ -141,7 +149,7 @@ export default function GyanSadhanaDashboard() {
     recognition.start();
   };
 
-  // --- 2. EARLY RETURNS FOR LOADING AND AUTH ---
+  // --- 2. EARLY RETURNS (Must be after all hooks) ---
   if (isUserLoading) {
     return (
       <div className="min-h-screen bg-[#070707] flex items-center justify-center">
@@ -242,7 +250,7 @@ export default function GyanSadhanaDashboard() {
             </div>
           </div>
 
-          <StatCards data={DASHBOARD_DATA.mainMetrics} />
+          <StatCards data={liveMetrics} />
 
           <div className="grid grid-cols-1 xl:grid-cols-4 gap-12">
             <div className="xl:col-span-3 space-y-12">
