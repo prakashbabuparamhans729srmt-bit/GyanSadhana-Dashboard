@@ -20,7 +20,7 @@ import {
   Search, Users, Microscope, BarChart3, Rocket, 
   Home, GraduationCap, ShieldCheck, Globe, 
   TrendingUp as TrendingIcon, Languages, Mic, Moon, Sun,
-  LogOut, Calendar, Activity
+  LogOut, Calendar, Activity, Sparkles, Loader2, FileText
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUser, useAuth, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
@@ -29,6 +29,7 @@ import { collection, doc } from "firebase/firestore";
 import { toast } from "@/hooks/use-toast";
 import { useLanguage } from "@/context/LanguageContext";
 import { languages } from "@/app/lib/translations";
+import { aiDashboardSummary } from "@/ai/flows/ai-dashboard-summary";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,7 +39,7 @@ import {
 
 /**
  * GyanSadhanaDashboard - The main entry point for the "A to Z" application flow.
- * Handles Authentication, Real-time Data Sync, Voice Search, and Multi-language support.
+ * Handles Authentication, Real-time Data Sync, Voice Search, and AI Insights.
  */
 export default function GyanSadhanaDashboard() {
   // --- 1. CORE HOOKS (Top Level and Unconditional) ---
@@ -52,6 +53,8 @@ export default function GyanSadhanaDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isListening, setIsListening] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [aiSummary, setAiSummary] = useState<string | null>(null);
+  const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
 
   // A. Real-time Firestore Queries (Memoized for Stability)
   const alertsQuery = useMemoFirebase(() => {
@@ -105,7 +108,62 @@ export default function GyanSadhanaDashboard() {
     return metrics;
   }, [firestoreInstitutions]);
 
-  // C. Theme & UI Effects
+  // C. AI Flow Trigger
+  const handleGenerateSummary = async () => {
+    setIsGeneratingSummary(true);
+    try {
+      const summaryInput = {
+        date: DASHBOARD_DATA.date,
+        mainMetrics: liveMetrics,
+        stateWiseHighEducation: DASHBOARD_DATA.stateWiseHighEducation,
+        topInstitutionsPerformance: displayInstitutions.slice(0, 5).map(inst => ({
+          name: inst.name,
+          nirfRank: inst.nirfRank || null,
+          placementPercent: inst.placementPercent || null,
+          students: inst.students,
+          status: inst.status === "🟢" ? "🟢" : inst.status === "🟡" ? "🟡" : "🔴" as '🟢' | '🟡' | '🔴'
+        })),
+        researchOrganizationMonitoring: DASHBOARD_DATA.researchOrganizationMonitoring,
+        regulatoryOversight: {
+          ugcRecognizedUniversities: 987,
+          aicteRecognizedInstitutes: 10456,
+          ugcApprovalCancelledThisYear: 12,
+          aicteApprovalCancelledThisYear: 234,
+          engineeringVacantSeatsLakhs: 6,
+          centralUnivVacantSeatsLakhs: 4
+        },
+        isroMissionUpdates: {
+          gaganyaan: DASHBOARD_DATA.isroMissionUpdates.gaganyaan,
+          chandrayaan4: DASHBOARD_DATA.isroMissionUpdates.chandrayaan4,
+          adityaL1: DASHBOARD_DATA.isroMissionUpdates.adityaL1,
+          shukraMission: DASHBOARD_DATA.isroMissionUpdates.shukraMission,
+          launchesPlanned: DASHBOARD_DATA.isroMissionUpdates.launchesPlanned,
+          launchesSuccessful: DASHBOARD_DATA.isroMissionUpdates.launchesSuccessful,
+          launchesFailed: DASHBOARD_DATA.isroMissionUpdates.launchesFailed
+        },
+        placementOverview: {
+          topEmployers: DASHBOARD_DATA.topEmployers.map((e, i) => ({ company: e.company, studentsPlaced: e.students, rank: i + 1 })),
+          averagePackageIIT: 24.5,
+          averagePackageIIM: 28.9,
+          averagePackageNIT: 12.3,
+          averagePackageCentralUniv: 6.8
+        },
+        criticalAlerts: DASHBOARD_DATA.criticalAlerts.map(a => a.text),
+        gerReport: DASHBOARD_DATA.gerReport,
+        womenEnrollmentIITNIT: DASHBOARD_DATA.womenEnrollment.map(e => ({ group: e.group, womenPercent: e.percent, targetStatus: e.status as '🟢' | '🟡' | '🔴' })),
+        researchFundingBySector: DASHBOARD_DATA.fundingSectors.map(s => ({ sector: s.sector, fundingCrores: s.amount, percentage: s.percent }))
+      };
+      const result = await aiDashboardSummary(summaryInput);
+      setAiSummary(result);
+      toast({ title: "सारांश तैयार", description: "AI द्वारा डैशबोर्ड का संक्षिप्त विश्लेषण तैयार है।" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "त्रुटि", description: "AI सारांश जनरेट करने में विफल।" });
+    } finally {
+      setIsGeneratingSummary(false);
+    }
+  };
+
+  // D. Theme & UI Effects
   useEffect(() => {
     if (theme === "dark") {
       document.documentElement.classList.add("dark");
@@ -231,6 +289,48 @@ export default function GyanSadhanaDashboard() {
         </header>
 
         <div className="p-10 space-y-12 max-w-[1800px] mx-auto pb-40">
+          {/* AI Insights Banner */}
+          <div className="relative group">
+            <div className="absolute -inset-1 bg-gradient-to-r from-[#07F1D6]/20 to-transparent blur-xl rounded-[4rem] opacity-50 group-hover:opacity-100 transition-opacity" />
+            <div className={`relative p-8 md:p-12 rounded-[4rem] border border-[#07F1D6]/20 ${theme === 'dark' ? 'bg-[#161C21]/80' : 'bg-white shadow-xl'} backdrop-blur-3xl overflow-hidden`}>
+              <div className="flex flex-col md:flex-row items-center gap-10">
+                <div className="h-32 w-32 shrink-0 bg-[#07F1D6]/10 rounded-[2.5rem] border border-[#07F1D6]/30 flex items-center justify-center relative">
+                  <Sparkles className="h-16 w-16 text-[#07F1D6] glow-primary animate-pulse" />
+                  <div className="absolute -top-2 -right-2 bg-red-500 h-6 w-6 rounded-full border-4 border-black animate-bounce" />
+                </div>
+                <div className="flex-1 space-y-6">
+                  <h2 className="text-4xl font-black font-headline uppercase tracking-tighter flex items-center gap-4">
+                    AI ज्ञान सारथी <span className="text-[12px] bg-[#07F1D6]/10 text-[#07F1D6] px-4 py-1 rounded-full border border-[#07F1D6]/20">Active</span>
+                  </h2>
+                  <p className="text-lg text-muted-foreground font-medium leading-relaxed max-w-4xl">
+                    नमस्ते! मैं रीयल-टाइम डेटा का विश्लेषण करके आपको महत्वपूर्ण अंतर्दृष्टि (Insights) प्रदान कर सकता हूँ। नवीनतम डैशबोर्ड सारांश के लिए बटन दबाएं।
+                  </p>
+                  <div className="flex gap-6">
+                    <Button 
+                      onClick={handleGenerateSummary} 
+                      disabled={isGeneratingSummary}
+                      className="bg-[#07F1D6] text-black font-black h-16 px-10 rounded-2xl hover:scale-105 transition-all shadow-[0_15px_30px_rgba(7,241,214,0.3)] uppercase tracking-widest text-xs"
+                    >
+                      {isGeneratingSummary ? <Loader2 className="h-5 w-5 animate-spin mr-3" /> : <Activity className="h-5 w-5 mr-3" />}
+                      एनालिटिक्स सारांश प्राप्त करें
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              {aiSummary && (
+                <div className="mt-12 p-10 bg-black/40 rounded-[3rem] border border-[#07F1D6]/10 animate-in fade-in slide-in-from-top-6 duration-700">
+                  <div className="flex items-center gap-4 mb-6 text-[#07F1D6] font-black uppercase tracking-[0.3em] text-[10px] border-b border-[#07F1D6]/10 pb-4">
+                    <FileText className="h-4 w-4" /> AI जनरेटेड रिपोर्ट - {DASHBOARD_DATA.date}
+                  </div>
+                  <p className="text-lg leading-loose text-white/80 whitespace-pre-wrap font-medium">
+                    {aiSummary}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+
           {/* Search & Filter */}
           <div className="flex flex-col md:flex-row gap-8 justify-between items-start md:items-center">
             <div className="relative w-full md:max-w-4xl">

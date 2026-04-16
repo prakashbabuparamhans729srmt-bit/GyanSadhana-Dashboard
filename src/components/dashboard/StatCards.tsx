@@ -2,15 +2,23 @@
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { University, Users, Microscope, FileText, ArrowUp, TrendingUp, Zap } from "lucide-react";
-import { AiDashboardSummaryInput } from "@/ai/flows/ai-dashboard-summary";
+import { University, Users, Microscope, FileText, ArrowUp, Zap } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 /**
  * StatCards - Displays main aggregate metrics at the top of the dashboard.
  * Styled with Glassmorphism and Neon Glow.
  */
-export function StatCards({ data }: { data: AiDashboardSummaryInput['mainMetrics'] }) {
+export function StatCards({ data }: { data: {
+  totalInstitutions: number;
+  newInstitutions: number;
+  totalStudentsCrores: number;
+  studentGrowthYoY: number;
+  totalResearchProjects: number;
+  newResearchProjects: number;
+  totalPublications: number;
+  publicationGrowthLastYear: number;
+} }) {
   const { t } = useLanguage();
   
   const cards = [
@@ -22,7 +30,6 @@ export function StatCards({ data }: { data: AiDashboardSummaryInput['mainMetrics
       color: "text-[#07F1D6]",
       borderColor: "border-[#07F1D6]/20",
       glow: "shadow-[0_0_20px_rgba(7,241,214,0.1)]",
-      trend: "up"
     },
     {
       title: t('metrics_students'),
@@ -32,7 +39,6 @@ export function StatCards({ data }: { data: AiDashboardSummaryInput['mainMetrics
       color: "text-[#07F1D6]",
       borderColor: "border-[#07F1D6]/20",
       glow: "shadow-[0_0_20px_rgba(7,241,214,0.1)]",
-      trend: "up"
     },
     {
       title: t('metrics_research'),
@@ -42,7 +48,6 @@ export function StatCards({ data }: { data: AiDashboardSummaryInput['mainMetrics
       color: "text-[#07F1D6]",
       borderColor: "border-[#07F1D6]/20",
       glow: "shadow-[0_0_20px_rgba(7,241,214,0.1)]",
-      trend: "up"
     },
     {
       title: t('metrics_papers'),
@@ -52,7 +57,6 @@ export function StatCards({ data }: { data: AiDashboardSummaryInput['mainMetrics
       color: "text-[#07F1D6]",
       borderColor: "border-[#07F1D6]/20",
       glow: "shadow-[0_0_20px_rgba(7,241,214,0.1)]",
-      trend: "up"
     },
   ];
 
