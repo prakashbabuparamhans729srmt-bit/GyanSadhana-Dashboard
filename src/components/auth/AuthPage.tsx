@@ -16,17 +16,23 @@ export function AuthPage({ onGuestEnter }: { onGuestEnter: () => void }) {
   const [loading, setLoading] = useState(false);
   const auth = useAuth();
 
-  const handleAdminLogin = (e: React.FormEvent) => {
+  const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) {
       toast({ variant: "destructive", title: "त्रुटि", description: "ईमेल और सुरक्षा पासवर्ड अनिवार्य हैं।" });
       return;
     }
     setLoading(true);
-    // Non-blocking sign-in handles auth state in parent via onAuthStateChanged
-    initiateEmailSignIn(auth, email, password);
+    try {
+      // initiateEmailSignIn is non-blocking but we catch instant errors here
+      initiateEmailSignIn(auth, email, password);
+      toast({ title: "प्रवेश प्रक्रिया", description: "प्रमाणीकरण जांच जारी है..." });
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "लॉगिन विफल", description: error.message });
+      setLoading(false);
+    }
     
-    // Fallback UI reset if sign-in fails or takes too long
+    // UI reset if it stays loading too long
     setTimeout(() => setLoading(false), 3000);
   };
 

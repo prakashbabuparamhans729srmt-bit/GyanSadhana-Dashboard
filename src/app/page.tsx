@@ -43,7 +43,7 @@ import {
  * AI analysis triggers, and the multi-tab futuristic UI.
  */
 export default function GyanSadhanaDashboard() {
-  // --- 1. CORE HOOKS (Top Level and Unconditional) ---
+  // --- 1. CORE HOOKS (Must be at the top level and unconditional) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -110,7 +110,16 @@ export default function GyanSadhanaDashboard() {
     return metrics;
   }, [firestoreInstitutions]);
 
-  // Business Logic
+  // Effects
+  useEffect(() => {
+    if (theme === "dark") {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  }, [theme]);
+
+  // Handlers
   const handleGenerateSummary = async () => {
     setIsGeneratingSummary(true);
     try {
@@ -157,21 +166,13 @@ export default function GyanSadhanaDashboard() {
       };
       const result = await aiDashboardSummary(summaryInput);
       setAiSummary(result);
-      toast({ title: "सारांश तैयार", description: "AI द्वारा डैशボード का संक्षिप्त विश्लेषण तैयार है।" });
+      toast({ title: "सारांश तैयार", description: "AI द्वारा डैशबोर्ड का संक्षिप्त विश्लेषण तैयार है।" });
     } catch (error) {
       toast({ variant: "destructive", title: "त्रुटि", description: "AI सारांश जनरेट करने में विफल।" });
     } finally {
       setIsGeneratingSummary(false);
     }
   };
-
-  useEffect(() => {
-    if (theme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-  }, [theme]);
 
   const handleLogout = async () => {
     try {
@@ -208,7 +209,7 @@ export default function GyanSadhanaDashboard() {
     recognition.start();
   };
 
-  // --- 3. CONDITIONAL RENDERING ---
+  // --- 3. CONDITIONAL RENDERING (After all hooks) ---
   if (isUserLoading) {
     return (
       <div className="min-h-screen bg-[#070707] flex items-center justify-center">
