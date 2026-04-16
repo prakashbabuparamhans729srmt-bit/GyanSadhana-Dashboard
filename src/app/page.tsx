@@ -56,7 +56,7 @@ export default function GyanSadhanaDashboard() {
   const [aiSummary, setAiSummary] = useState<string | null>(null);
   const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
 
-  // Firestore Queries
+  // Firestore Queries (Unconditional)
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");
@@ -129,7 +129,7 @@ export default function GyanSadhanaDashboard() {
           nirfRank: inst.nirfRank || null,
           placementPercent: inst.placementPercent || null,
           students: inst.students,
-          status: inst.status === "🟢" ? "🟢" : inst.status === "🟡" ? "🟡" : "🔴" as '🟢' | '🟡' | '🔴'
+          status: (inst.status === "🟢" ? "🟢" : inst.status === "🟡" ? "🟡" : "🔴") as '🟢' | '🟡' | '🔴'
         })),
         researchOrganizationMonitoring: DASHBOARD_DATA.researchOrganizationMonitoring,
         regulatoryOversight: {
@@ -158,7 +158,7 @@ export default function GyanSadhanaDashboard() {
         },
         criticalAlerts: (realTimeAlerts && realTimeAlerts.length > 0 ? realTimeAlerts.map(a => a.title) : DASHBOARD_DATA.criticalAlerts.map(a => a.text)),
         gerReport: DASHBOARD_DATA.gerReport,
-        womenEnrollmentIITNIT: DASHBOARD_DATA.womenEnrollment.map(e => ({ group: e.group, womenPercent: e.percent, targetStatus: e.status as '🟢' | '🟡' | '🔴' })),
+        womenEnrollmentIITNIT: DASHBOARD_DATA.womenEnrollment.map(e => ({ group: e.group, womenPercent: e.percent, targetStatus: (e.status === '🟢' ? '🟢' : e.status === '🟡' ? '🟡' : '🔴') as '🟢' | '🟡' | '🔴' })),
         researchFundingBySector: DASHBOARD_DATA.fundingSectors.map(s => ({ sector: s.sector, fundingCrores: s.amount, percentage: s.percent }))
       };
       const result = await aiDashboardSummary(summaryInput);
@@ -292,7 +292,7 @@ export default function GyanSadhanaDashboard() {
                 </div>
                 <div className="flex-1 space-y-6">
                   <h2 className="text-4xl font-black font-headline uppercase tracking-tighter">AI ज्ञान सारथी <span className="text-[12px] text-primary/60 ml-4 font-black">Neural Engine Active</span></h2>
-                  <p className="text-lg text-muted-foreground font-medium leading-relaxed">नमस्ते! मैं डेटा का विश्लेषण कर सकता हूँ।</p>
+                  <p className="text-lg text-muted-foreground font-medium leading-relaxed">नमस्ते! मैं डेटा का विश्लेषण कर सकता हूँ और आपको महत्वपूर्ण सूचनाएं दे सकता हूँ।</p>
                   <Button 
                     onClick={handleGenerateSummary} 
                     disabled={isGeneratingSummary}
@@ -393,7 +393,7 @@ export default function GyanSadhanaDashboard() {
               {/* Actions */}
               <div className="grid grid-cols-2 md:grid-cols-5 gap-10 mt-16">
                 {isAdmin ? <InstitutionForm /> : (
-                  <button onClick={() => toast({variant: "destructive", title: "Admin Login Required", description: "Login for entries."})} className="flex flex-col items-center justify-center p-12 rounded-[3.5rem] border border-white/10 bg-[#161C21] opacity-50 cursor-not-allowed">
+                  <button onClick={() => toast({variant: "destructive", title: "Admin Login Required", description: "कृपया एडमिन के रूप में लॉगिन करें।"})} className="flex flex-col items-center justify-center p-12 rounded-[3.5rem] border border-white/10 bg-[#161C21] opacity-50 cursor-not-allowed">
                     <ShieldCheck className="h-14 w-14 text-white/40 mb-8" />
                     <span className="text-[11px] font-black text-white/40 uppercase tracking-[0.3em] text-center">Admin Mode Required</span>
                   </button>
