@@ -49,7 +49,7 @@ export default function GyanSadhanaDashboard() {
   const db = useFirestore();
   const { t, language, setLanguage } = useLanguage();
   
-  // A. Local State
+  // Local State
   const [activeTab, setActiveTab] = useState("overview");
   const [isGuest, setIsGuest] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -58,7 +58,7 @@ export default function GyanSadhanaDashboard() {
   const [aiSummary, setAiSummary] = useState<string | null>(null);
   const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
 
-  // B. Real-time Firestore Queries (Memoized for Stability)
+  // Memoized Firestore Queries
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");
@@ -77,7 +77,7 @@ export default function GyanSadhanaDashboard() {
   }, [db]);
   const { data: firestoreInstitutions } = useCollection(institutionsQuery);
 
-  // C. Derived State (Computed values for UI)
+  // Derived State
   const isAdmin = !!adminRole;
 
   const displayInstitutions = useMemo(() => {
@@ -110,8 +110,7 @@ export default function GyanSadhanaDashboard() {
     return metrics;
   }, [firestoreInstitutions]);
 
-  // --- 2. BUSINESS LOGIC (Handlers) ---
-
+  // Business Logic
   const handleGenerateSummary = async () => {
     setIsGeneratingSummary(true);
     try {
@@ -158,7 +157,7 @@ export default function GyanSadhanaDashboard() {
       };
       const result = await aiDashboardSummary(summaryInput);
       setAiSummary(result);
-      toast({ title: "सारांश तैयार", description: "AI द्वारा डैशबोर्ड का संक्षिप्त विश्लेषण तैयार है।" });
+      toast({ title: "सारांश तैयार", description: "AI द्वारा डैशボード का संक्षिप्त विश्लेषण तैयार है।" });
     } catch (error) {
       toast({ variant: "destructive", title: "त्रुटि", description: "AI सारांश जनरेट करने में विफल।" });
     } finally {
@@ -210,7 +209,6 @@ export default function GyanSadhanaDashboard() {
   };
 
   // --- 3. CONDITIONAL RENDERING ---
-
   if (isUserLoading) {
     return (
       <div className="min-h-screen bg-[#070707] flex items-center justify-center">
@@ -228,8 +226,6 @@ export default function GyanSadhanaDashboard() {
   if (!user && !isGuest) {
     return <AuthPage onGuestEnter={() => setIsGuest(true)} />;
   }
-
-  // --- 4. MAIN DASHBOARD RENDER ---
 
   return (
     <div className={`flex min-h-screen ${theme === 'dark' ? 'dark bg-[#070707] text-[#FFFFFF]' : 'bg-slate-50 text-slate-900'} font-body transition-colors duration-700`}>
@@ -444,7 +440,6 @@ export default function GyanSadhanaDashboard() {
 }
 
 // --- SUB-COMPONENTS ---
-
 function NavItem({ icon: Icon, active = false, label, onClick, theme }: { icon: any, active?: boolean, label: string, onClick: () => void, theme: string }) {
   return (
     <div className="relative group">

@@ -107,7 +107,6 @@ export function FloatingAssistant() {
                   </div>
                 )}
                 <span className="font-medium">{m.text}</span>
-                <div className={`absolute top-4 ${m.role === 'user' ? '-right-2' : '-left-2'} w-4 h-4 bg-inherit transform rotate-45 border-t border-l border-inherit opacity-0`} />
               </div>
             ))}
 
@@ -117,9 +116,6 @@ export function FloatingAssistant() {
                   <Loader2 className="h-5 w-5 text-primary animate-spin" />
                   <span className="text-[11px] font-black text-primary uppercase tracking-[0.3em]">Processing Query...</span>
                 </div>
-                <div className="h-2 w-full bg-primary/10 rounded-full overflow-hidden">
-                   <div className="h-full bg-primary w-1/3 animate-[shimmer_2s_infinite]" />
-                </div>
               </div>
             )}
 
@@ -128,28 +124,23 @@ export function FloatingAssistant() {
             <div className="flex flex-col gap-5 sticky bottom-0 bg-[#161C21]/95 backdrop-blur-3xl pt-6">
               <div className="flex gap-4 items-center">
                 <div className="flex-1 relative group">
-                  <div className="absolute -inset-1 bg-primary/10 rounded-2xl blur-sm opacity-0 group-focus-within:opacity-100 transition-opacity" />
                   <input 
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    placeholder="प्रश्न लिखें या माइक का प्रयोग करें..."
+                    placeholder="प्रश्न लिखें..."
                     className="w-full bg-black/70 border border-white/10 rounded-2xl py-5 px-8 text-sm focus:border-primary/60 outline-none text-white shadow-inner relative z-10"
                     onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                   />
                   <button 
                     onClick={handleMic}
-                    className={`absolute right-5 top-1/2 -translate-y-1/2 p-3 rounded-xl transition-all z-20 ${isListening ? 'text-red-500 bg-red-500/10 animate-pulse scale-110 shadow-lg' : 'text-primary hover:bg-primary/10'}`}
+                    className={`absolute right-5 top-1/2 -translate-y-1/2 p-3 rounded-xl transition-all z-20 ${isListening ? 'text-red-500 bg-red-500/10 animate-pulse' : 'text-primary hover:bg-primary/10'}`}
                   >
                     <Mic className="h-6 w-6" />
                   </button>
                 </div>
-                <Button size="icon" className="h-16 w-16 rounded-2xl bg-primary text-black hover:bg-primary/80 shadow-[0_15px_30px_rgba(7,241,214,0.3)] shrink-0 transition-all hover:translate-y-[-4px]" onClick={handleSend} disabled={loading || !input.trim()}>
+                <Button size="icon" className="h-16 w-16 rounded-2xl bg-primary text-black hover:bg-primary/80 shadow-[0_15px_30px_rgba(7,241,214,0.3)] shrink-0" onClick={handleSend} disabled={loading || !input.trim()}>
                   <Send className="h-7 w-7" />
                 </Button>
-              </div>
-              <div className="flex items-center justify-center gap-3 pb-2 opacity-30">
-                 <Activity className="h-3 w-3 text-primary" />
-                 <span className="text-[9px] font-black uppercase tracking-widest">Neural Link Synchronized</span>
               </div>
             </div>
           </CardContent>
@@ -160,15 +151,10 @@ export function FloatingAssistant() {
         <div className="absolute -inset-4 bg-primary/20 rounded-[3rem] blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-1000 animate-pulse" />
         <button 
           onClick={() => setIsOpen(!isOpen)}
-          className={`h-24 w-24 rounded-[3rem] shadow-[0_25px_60px_rgba(7,241,214,0.4)] flex items-center justify-center transition-all duration-700 relative z-10 border-4 border-black/20 ${isOpen ? 'bg-red-500 text-white rotate-90' : 'bg-[#07F1D6] text-black hover:scale-110 hover:rotate-6'}`}
+          className={`h-24 w-24 rounded-[3rem] shadow-[0_25px_60px_rgba(7,241,214,0.4)] flex items-center justify-center transition-all duration-700 relative z-10 border-4 border-black/20 ${isOpen ? 'bg-red-500 text-white rotate-90' : 'bg-[#07F1D6] text-black hover:scale-110'}`}
         >
           {isOpen ? <X className="h-12 w-12" /> : <MessageSquare className="h-12 w-12" />}
         </button>
-        {!isOpen && (
-          <div className="absolute -top-3 -right-3 h-8 w-8 bg-red-500 border-4 border-[#070707] rounded-full flex items-center justify-center animate-bounce z-20">
-            <span className="text-[10px] font-black text-white">AI</span>
-          </div>
-        )}
       </div>
     </div>
   );
