@@ -41,7 +41,7 @@ import {
  * Handles Authentication, Real-time Data Sync, Voice Search, and Multi-language support.
  */
 export default function GyanSadhanaDashboard() {
-  // --- 1. CORE HOOKS (MUST REMAIN AT TOP LEVEL TO AVOID CONDITIONAL HOOK ERRORS) ---
+  // --- 1. CORE HOOKS (MUST REMAIN AT TOP LEVEL) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
