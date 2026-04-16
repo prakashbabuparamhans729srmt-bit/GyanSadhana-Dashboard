@@ -199,7 +199,7 @@ export default function GyanSadhanaDashboard() {
               <Calendar className="h-4 w-4" />
               {DASHBOARD_DATA.date}
               <span className="mx-2 opacity-30">|</span>
-              <User className="h-4 w-4" />
+              <Activity className="h-4 w-4" />
               {isAdmin ? t('admin') : t('guest')}
             </div>
           </div>
