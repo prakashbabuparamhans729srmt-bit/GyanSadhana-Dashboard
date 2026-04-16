@@ -189,7 +189,7 @@ export default function GyanSadhanaDashboard() {
 
   const handleVoiceSearch = () => {
     if (typeof window === "undefined") return;
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitRecognition || (window as any).webkitSpeechRecognition;
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition || (window as any).webkitRecognition;
     if (!SpeechRecognition) {
       toast({ variant: "destructive", title: "त्रुटि", description: "वॉइस रिकग्निशन उपलब्ध नहीं है।" });
       return;
@@ -233,7 +233,7 @@ export default function GyanSadhanaDashboard() {
 
   return (
     <div className={`flex min-h-screen ${theme === 'dark' ? 'dark bg-[#070707] text-[#FFFFFF]' : 'bg-slate-50 text-slate-900'} font-body transition-colors duration-700`}>
-      {/* Side Navigation (Futuristic Minimalist) */}
+      {/* Side Navigation */}
       <aside className={`w-28 hidden lg:flex flex-col items-center py-12 ${theme === 'dark' ? 'bg-[#14181B]' : 'bg-white shadow-2xl'} border-r border-[#07F1D6]/10 shrink-0 z-50`}>
         <div className="mb-16 text-[#07F1D6] font-bold text-4xl font-headline tracking-tighter glow-text animate-pulse">GS</div>
         <nav className="flex flex-col gap-10">
@@ -294,21 +294,20 @@ export default function GyanSadhanaDashboard() {
         </header>
 
         <div className="p-10 space-y-12 max-w-[1800px] mx-auto pb-40">
-          {/* AI Insights & Master Summary Banner */}
+          {/* AI Dashboard Summary Banner */}
           <div className="relative group">
             <div className="absolute -inset-1 bg-gradient-to-r from-[#07F1D6]/20 to-transparent blur-xl rounded-[4rem] opacity-50 group-hover:opacity-100 transition-opacity" />
             <div className={`relative p-8 md:p-12 rounded-[4rem] border border-[#07F1D6]/20 ${theme === 'dark' ? 'bg-[#161C21]/80' : 'bg-white shadow-xl'} backdrop-blur-3xl overflow-hidden`}>
               <div className="flex flex-col md:flex-row items-center gap-10">
                 <div className="h-32 w-32 shrink-0 bg-[#07F1D6]/10 rounded-[2.5rem] border border-[#07F1D6]/30 flex items-center justify-center relative">
                   <Sparkles className="h-16 w-16 text-[#07F1D6] glow-primary animate-pulse" />
-                  <div className="absolute -top-2 -right-2 bg-red-500 h-6 w-6 rounded-full border-4 border-black animate-bounce" />
                 </div>
                 <div className="flex-1 space-y-6">
                   <h2 className="text-4xl font-black font-headline uppercase tracking-tighter flex items-center gap-4">
                     AI ज्ञान सारथी <span className="text-[12px] bg-[#07F1D6]/10 text-[#07F1D6] px-4 py-1 rounded-full border border-[#07F1D6]/20">Neural Engine Active</span>
                   </h2>
                   <p className="text-lg text-muted-foreground font-medium leading-relaxed max-w-4xl">
-                    नमस्ते! मैं रीयल-टाइम डेटा का विश्लेषण करके आपको महत्वपूर्ण अंतर्दृष्टि (Insights) प्रदान कर सकता हूँ। नवीनतम डैशबोर्ड सारांश के लिए बटन दबाएं।
+                    नमस्ते! मैं डैशबोर्ड के डेटा का विश्लेषण करके आपको महत्वपूर्ण अंतर्दृष्टि (Insights) प्रदान कर सकता हूँ।
                   </p>
                   <div className="flex gap-6">
                     <Button 
@@ -336,7 +335,7 @@ export default function GyanSadhanaDashboard() {
             </div>
           </div>
 
-          {/* Search, Voice & Global Stats */}
+          {/* Search bar */}
           <div className="flex flex-col md:flex-row gap-8 justify-between items-start md:items-center">
             <div className="relative w-full md:max-w-4xl">
               <Search className="absolute left-8 top-1/2 -translate-y-1/2 h-7 w-7 text-[#07F1D6]/60" />
@@ -357,7 +356,7 @@ export default function GyanSadhanaDashboard() {
 
           <StatCards data={liveMetrics} />
 
-          {/* Tabs Navigation Sections */}
+          {/* Tabs Sections */}
           <div className="grid grid-cols-1 xl:grid-cols-4 gap-12">
             <div className="xl:col-span-3 space-y-12">
               <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -412,7 +411,7 @@ export default function GyanSadhanaDashboard() {
                 </TabsContent>
               </Tabs>
 
-              {/* Quick Action Toolbar */}
+              {/* Quick Actions */}
               <div className="grid grid-cols-2 md:grid-cols-5 gap-10 mt-16">
                 {isAdmin ? <InstitutionForm /> : (
                   <button onClick={() => toast({variant: "destructive", title: "एडमिन एक्सेस आवश्यक है", description: "संस्थान जोड़ने के लिए लॉगिन करें।"})} className="flex flex-col items-center justify-center p-12 rounded-[3.5rem] border border-white/10 bg-[#161C21] opacity-50 cursor-not-allowed">
@@ -427,7 +426,7 @@ export default function GyanSadhanaDashboard() {
               </div>
             </div>
 
-            {/* Sidebar Widgets (AI & Alerts) */}
+            {/* Sidebar Alerts & AI Assistant */}
             <div className="space-y-12">
               <AIAgent />
               <div className={`rounded-[4rem] border border-white/10 shadow-2xl p-12 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white'} relative overflow-hidden group`}>
@@ -438,13 +437,13 @@ export default function GyanSadhanaDashboard() {
         </div>
       </main>
       
-      {/* Persistent AI Assistant */}
+      {/* Floating Persistent AI */}
       <FloatingAssistant />
     </div>
   );
 }
 
-// --- SUB-COMPONENTS (Pure View Logic) ---
+// --- SUB-COMPONENTS ---
 
 function NavItem({ icon: Icon, active = false, label, onClick, theme }: { icon: any, active?: boolean, label: string, onClick: () => void, theme: string }) {
   return (
