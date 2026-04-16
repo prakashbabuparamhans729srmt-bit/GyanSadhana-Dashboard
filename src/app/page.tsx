@@ -79,7 +79,7 @@ export default function GyanSadhanaDashboard() {
   // Derived State
   const isAdmin = !!adminRole;
 
-  // Memoized derived data to prevent unnecessary re-renders
+  // Memoized derived data
   const displayInstitutions = useMemo(() => {
     const staticData = DASHBOARD_DATA.topInstitutionsPerformance;
     const liveData = firestoreInstitutions ? firestoreInstitutions.map(inst => ({
@@ -110,7 +110,7 @@ export default function GyanSadhanaDashboard() {
     return metrics;
   }, [firestoreInstitutions]);
 
-  // Effects for Theme
+  // Effects
   useEffect(() => {
     if (theme === "dark") {
       document.documentElement.classList.add("dark");
@@ -159,7 +159,7 @@ export default function GyanSadhanaDashboard() {
           averagePackageNIT: 12.3,
           averagePackageCentralUniv: 6.8
         },
-        criticalAlerts: DASHBOARD_DATA.criticalAlerts.map(a => a.text),
+        criticalAlerts: (realTimeAlerts && realTimeAlerts.length > 0 ? realTimeAlerts.map(a => a.title) : DASHBOARD_DATA.criticalAlerts.map(a => a.text)),
         gerReport: DASHBOARD_DATA.gerReport,
         womenEnrollmentIITNIT: DASHBOARD_DATA.womenEnrollment.map(e => ({ group: e.group, womenPercent: e.percent, targetStatus: e.status as '🟢' | '🟡' | '🔴' })),
         researchFundingBySector: DASHBOARD_DATA.fundingSectors.map(s => ({ sector: s.sector, fundingCrores: s.amount, percentage: s.percent }))
@@ -225,7 +225,6 @@ export default function GyanSadhanaDashboard() {
     );
   }
 
-  // Show AuthPage if not logged in and not guest
   if (!user && !isGuest) {
     return <AuthPage onGuestEnter={() => setIsGuest(true)} />;
   }
@@ -293,7 +292,7 @@ export default function GyanSadhanaDashboard() {
         </header>
 
         <div className="p-10 space-y-12 max-w-[1800px] mx-auto pb-40">
-          {/* AI Dashboard Summary Banner */}
+          {/* AI Summary Banner */}
           <div className="relative group">
             <div className="absolute -inset-1 bg-gradient-to-r from-[#07F1D6]/20 to-transparent blur-xl rounded-[4rem] opacity-50 group-hover:opacity-100 transition-opacity" />
             <div className={`relative p-8 md:p-12 rounded-[4rem] border border-[#07F1D6]/20 ${theme === 'dark' ? 'bg-[#161C21]/80' : 'bg-white shadow-xl'} backdrop-blur-3xl overflow-hidden`}>
@@ -334,6 +333,8 @@ export default function GyanSadhanaDashboard() {
             </div>
           </div>
 
+          <StatCards data={liveMetrics} />
+
           {/* Search bar */}
           <div className="flex flex-col md:flex-row gap-8 justify-between items-start md:items-center">
             <div className="relative w-full md:max-w-4xl">
@@ -353,9 +354,6 @@ export default function GyanSadhanaDashboard() {
             </div>
           </div>
 
-          <StatCards data={liveMetrics} />
-
-          {/* Tabs Sections */}
           <div className="grid grid-cols-1 xl:grid-cols-4 gap-12">
             <div className="xl:col-span-3 space-y-12">
               <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -425,7 +423,6 @@ export default function GyanSadhanaDashboard() {
               </div>
             </div>
 
-            {/* Sidebar Alerts & AI Assistant */}
             <div className="space-y-12">
               <AIAgent />
               <div className={`rounded-[4rem] border border-white/10 shadow-2xl p-12 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white'} relative overflow-hidden group`}>
@@ -436,13 +433,12 @@ export default function GyanSadhanaDashboard() {
         </div>
       </main>
       
-      {/* Floating Persistent AI */}
       <FloatingAssistant />
     </div>
   );
 }
 
-// --- SUB-COMPONENTS ---
+// NavItem Component
 function NavItem({ icon: Icon, active = false, label, onClick, theme }: { icon: any, active?: boolean, label: string, onClick: () => void, theme: string }) {
   return (
     <div className="relative group">
@@ -463,6 +459,7 @@ function NavItem({ icon: Icon, active = false, label, onClick, theme }: { icon: 
   );
 }
 
+// ActionButton Component
 function ActionButton({ icon: Icon, label, onClick, theme }: { icon: any, label: string, onClick: () => void, theme: string }) {
   return (
     <button 
