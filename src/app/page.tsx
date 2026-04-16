@@ -106,13 +106,17 @@ export default function GyanSadhanaDashboard() {
     }
   }, [theme]);
 
-  const handleLogout = () => {
-    if (isGuest) {
-      setIsGuest(false);
-    } else {
-      signOut(auth);
+  const handleLogout = async () => {
+    try {
+      if (isGuest) {
+        setIsGuest(false);
+      } else {
+        await signOut(auth);
+      }
+      toast({ title: t('logout'), description: "सफलतापूर्वक प्रस्थान।" });
+    } catch (error) {
+      toast({ variant: "destructive", title: "त्रुटि", description: "लॉगआउट विफल रहा।" });
     }
-    toast({ title: t('logout'), description: "सफलतापूर्वक प्रस्थान।" });
   };
 
   const handleVoiceSearch = () => {
@@ -137,7 +141,7 @@ export default function GyanSadhanaDashboard() {
     recognition.start();
   };
 
-  // --- 2. CONDITIONAL RENDER (AFTER ALL HOOKS TO PREVENT RENDERING FEWER HOOKS ERRORS) ---
+  // --- 2. EARLY RETURNS FOR LOADING AND AUTH ---
   if (isUserLoading) {
     return (
       <div className="min-h-screen bg-[#070707] flex items-center justify-center">
