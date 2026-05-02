@@ -1,11 +1,12 @@
 {
-  "name": "GyanSadhana",
+  "name": "GyanSadhana - Education & Research Monitoring",
   "short_name": "GyanSadhana",
-  "description": "Unified Education & Research Monitoring Dashboard",
+  "description": "Unified dashboard for monitoring IIT, IIM, ISRO, UGC, AICTE, and more.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#070707",
   "theme_color": "#07f1d6",
+  "orientation": "portrait",
   "icons": [
     {
       "src": "https://picsum.photos/seed/gslogo/192/192",
@@ -16,7 +17,8 @@
     {
       "src": "https://picsum.photos/seed/gslogo/512/512",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

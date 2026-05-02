@@ -50,7 +50,7 @@ export default function GyanSadhanaDashboard() {
   const [aiSummary, setAiSummary] = useState<string | null>(null);
   const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
 
-  // Firestore Queries - Fixed memoization and hook order
+  // Firestore Queries - Stable and Top-Level
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");
@@ -71,6 +71,7 @@ export default function GyanSadhanaDashboard() {
 
   const isAdmin = !!adminRole;
 
+  // Memoized data processing
   const displayInstitutions = useMemo(() => {
     const staticData = DASHBOARD_DATA.topInstitutionsPerformance;
     const liveData = firestoreInstitutions ? firestoreInstitutions.map(inst => ({
@@ -247,7 +248,6 @@ export default function GyanSadhanaDashboard() {
           </div>
           
           <div className="flex items-center gap-8">
-            {/* Language Selector */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="text-[#07F1D6] hover:bg-[#07F1D6]/10 rounded-2xl h-14 w-14 border border-[#07F1D6]/20">
@@ -311,7 +311,6 @@ export default function GyanSadhanaDashboard() {
 
           <StatCards data={liveMetrics} />
 
-          {/* Search Bar */}
           <div className="relative w-full md:max-w-4xl mx-auto">
             <Search className="absolute left-8 top-1/2 -translate-y-1/2 h-7 w-7 text-[#07F1D6]/60" />
             <input 
@@ -382,7 +381,6 @@ export default function GyanSadhanaDashboard() {
                 </TabsContent>
               </Tabs>
 
-              {/* Action Buttons */}
               <div className="grid grid-cols-2 md:grid-cols-5 gap-10 mt-16">
                 {isAdmin ? <InstitutionForm /> : (
                   <button onClick={() => toast({variant: "destructive", title: "Admin Login Required", description: "कृपया एडमिन के रूप में लॉगिन करें।"})} className="flex flex-col items-center justify-center p-12 rounded-[3.5rem] border border-white/10 bg-[#161C21] opacity-50 cursor-not-allowed">
@@ -397,7 +395,6 @@ export default function GyanSadhanaDashboard() {
               </div>
             </div>
 
-            {/* Sidebar Stats / Alerts */}
             <div className="space-y-12">
               <AIAgent />
               <div className={`rounded-[4rem] border border-white/10 shadow-2xl p-12 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white'} relative overflow-hidden group`}>
