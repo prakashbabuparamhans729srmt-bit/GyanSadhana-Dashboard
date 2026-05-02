@@ -37,12 +37,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-/**
- * GyanSadhanaDashboard - The main entry point for the "A to Z" application flow.
- * Manages Authentication, Real-time Firestore sync, AI analysis, and futuristic UI.
- */
 export default function GyanSadhanaDashboard() {
-  // --- 1. CORE HOOKS (Must be at the top and unconditional) ---
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -56,7 +51,6 @@ export default function GyanSadhanaDashboard() {
   const [aiSummary, setAiSummary] = useState<string | null>(null);
   const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
 
-  // Firestore Queries (Unconditional)
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");
@@ -75,7 +69,6 @@ export default function GyanSadhanaDashboard() {
   }, [db]);
   const { data: firestoreInstitutions } = useCollection(institutionsQuery);
 
-  // Memoized Logic
   const isAdmin = !!adminRole;
 
   const displayInstitutions = useMemo(() => {
@@ -107,7 +100,6 @@ export default function GyanSadhanaDashboard() {
     return metrics;
   }, [firestoreInstitutions]);
 
-  // Theme Sync
   useEffect(() => {
     if (theme === "dark") {
       document.documentElement.classList.add("dark");
@@ -116,7 +108,6 @@ export default function GyanSadhanaDashboard() {
     }
   }, [theme]);
 
-  // Handlers
   const handleGenerateSummary = async () => {
     setIsGeneratingSummary(true);
     try {
@@ -202,7 +193,6 @@ export default function GyanSadhanaDashboard() {
     recognition.start();
   };
 
-  // --- 2. CONDITIONAL RENDERING (Must be after hooks) ---
   if (isUserLoading) {
     return (
       <div className="min-h-screen bg-[#070707] flex items-center justify-center">
@@ -222,7 +212,6 @@ export default function GyanSadhanaDashboard() {
 
   return (
     <div className={`flex min-h-screen ${theme === 'dark' ? 'dark bg-[#070707] text-[#FFFFFF]' : 'bg-slate-50 text-slate-900'} font-body transition-colors duration-700`}>
-      {/* Navigation Rail */}
       <aside className={`w-28 hidden lg:flex flex-col items-center py-12 ${theme === 'dark' ? 'bg-[#14181B]' : 'bg-white shadow-2xl'} border-r border-[#07F1D6]/10 shrink-0 z-50`}>
         <div className="mb-16 text-[#07F1D6] font-bold text-4xl font-headline tracking-tighter glow-text animate-pulse">GS</div>
         <nav className="flex flex-col gap-10">
@@ -282,7 +271,6 @@ export default function GyanSadhanaDashboard() {
         </header>
 
         <div className="p-10 space-y-12 max-w-[1800px] mx-auto pb-40">
-          {/* AI Feature Banner */}
           <div className="relative group">
             <div className="absolute -inset-1 bg-gradient-to-r from-[#07F1D6]/20 to-transparent blur-xl rounded-[4rem] opacity-50" />
             <div className={`relative p-10 md:p-14 rounded-[4rem] border border-[#07F1D6]/20 ${theme === 'dark' ? 'bg-[#161C21]/80' : 'bg-white shadow-xl'} backdrop-blur-3xl overflow-hidden`}>
@@ -292,7 +280,7 @@ export default function GyanSadhanaDashboard() {
                 </div>
                 <div className="flex-1 space-y-6">
                   <h2 className="text-4xl font-black font-headline uppercase tracking-tighter">AI ज्ञान सारथी <span className="text-[12px] text-primary/60 ml-4 font-black">Neural Engine Active</span></h2>
-                  <p className="text-lg text-muted-foreground font-medium leading-relaxed">नमस्ते! मैं डेटा का विश्लेषण कर सकता हूँ और आपको महत्वपूर्ण सूचनाएं दे सकता हूँ।</p>
+                  <p className="text-lg text-muted-foreground font-medium leading-relaxed">नमस्ते! मैं डेटा का विश्लेषण कर सकता हूँ और आपको महत्वपूर्ण सूचनाएं दे सकता हूँ। आप मुझे अपने डिवाइस पर एक ऐप की तरह इंस्टॉल भी कर सकते हैं!</p>
                   <Button 
                     onClick={handleGenerateSummary} 
                     disabled={isGeneratingSummary}
@@ -319,7 +307,6 @@ export default function GyanSadhanaDashboard() {
 
           <StatCards data={liveMetrics} />
 
-          {/* Search Box */}
           <div className="relative w-full md:max-w-4xl mx-auto">
             <Search className="absolute left-8 top-1/2 -translate-y-1/2 h-7 w-7 text-[#07F1D6]/60" />
             <input 
@@ -390,7 +377,6 @@ export default function GyanSadhanaDashboard() {
                 </TabsContent>
               </Tabs>
 
-              {/* Actions */}
               <div className="grid grid-cols-2 md:grid-cols-5 gap-10 mt-16">
                 {isAdmin ? <InstitutionForm /> : (
                   <button onClick={() => toast({variant: "destructive", title: "Admin Login Required", description: "कृपया एडमिन के रूप में लॉगिन करें।"})} className="flex flex-col items-center justify-center p-12 rounded-[3.5rem] border border-white/10 bg-[#161C21] opacity-50 cursor-not-allowed">
