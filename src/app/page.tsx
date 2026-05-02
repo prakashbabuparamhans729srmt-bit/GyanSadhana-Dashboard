@@ -51,6 +51,7 @@ export default function GyanSadhanaDashboard() {
   const [aiSummary, setAiSummary] = useState<string | null>(null);
   const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
 
+  // Firestore Queries
   const alertsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, "alerts");
@@ -212,6 +213,7 @@ export default function GyanSadhanaDashboard() {
 
   return (
     <div className={`flex min-h-screen ${theme === 'dark' ? 'dark bg-[#070707] text-[#FFFFFF]' : 'bg-slate-50 text-slate-900'} font-body transition-colors duration-700`}>
+      {/* Side Navigation */}
       <aside className={`w-28 hidden lg:flex flex-col items-center py-12 ${theme === 'dark' ? 'bg-[#14181B]' : 'bg-white shadow-2xl'} border-r border-[#07F1D6]/10 shrink-0 z-50`}>
         <div className="mb-16 text-[#07F1D6] font-bold text-4xl font-headline tracking-tighter glow-text animate-pulse">GS</div>
         <nav className="flex flex-col gap-10">
@@ -229,6 +231,7 @@ export default function GyanSadhanaDashboard() {
         </div>
       </aside>
 
+      {/* Main Dashboard Area */}
       <main className="flex-1 overflow-auto relative z-10">
         <header className={`h-24 flex items-center justify-between px-10 ${theme === 'dark' ? 'bg-[#14181B]/95' : 'bg-white/95'} backdrop-blur-3xl border-b border-[#07F1D6]/10 sticky top-0 z-50`}>
           <div className="flex items-center gap-10">
@@ -245,6 +248,7 @@ export default function GyanSadhanaDashboard() {
           </div>
           
           <div className="flex items-center gap-8">
+            {/* Language Selector */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="text-[#07F1D6] hover:bg-[#07F1D6]/10 rounded-2xl h-14 w-14 border border-[#07F1D6]/20">
@@ -271,6 +275,7 @@ export default function GyanSadhanaDashboard() {
         </header>
 
         <div className="p-10 space-y-12 max-w-[1800px] mx-auto pb-40">
+          {/* AI Banner */}
           <div className="relative group">
             <div className="absolute -inset-1 bg-gradient-to-r from-[#07F1D6]/20 to-transparent blur-xl rounded-[4rem] opacity-50" />
             <div className={`relative p-10 md:p-14 rounded-[4rem] border border-[#07F1D6]/20 ${theme === 'dark' ? 'bg-[#161C21]/80' : 'bg-white shadow-xl'} backdrop-blur-3xl overflow-hidden`}>
@@ -307,6 +312,7 @@ export default function GyanSadhanaDashboard() {
 
           <StatCards data={liveMetrics} />
 
+          {/* Search Bar */}
           <div className="relative w-full md:max-w-4xl mx-auto">
             <Search className="absolute left-8 top-1/2 -translate-y-1/2 h-7 w-7 text-[#07F1D6]/60" />
             <input 
@@ -377,6 +383,7 @@ export default function GyanSadhanaDashboard() {
                 </TabsContent>
               </Tabs>
 
+              {/* Action Buttons */}
               <div className="grid grid-cols-2 md:grid-cols-5 gap-10 mt-16">
                 {isAdmin ? <InstitutionForm /> : (
                   <button onClick={() => toast({variant: "destructive", title: "Admin Login Required", description: "कृपया एडमिन के रूप में लॉगिन करें।"})} className="flex flex-col items-center justify-center p-12 rounded-[3.5rem] border border-white/10 bg-[#161C21] opacity-50 cursor-not-allowed">
@@ -391,6 +398,7 @@ export default function GyanSadhanaDashboard() {
               </div>
             </div>
 
+            {/* Sidebar Stats / Alerts */}
             <div className="space-y-12">
               <AIAgent />
               <div className={`rounded-[4rem] border border-white/10 shadow-2xl p-12 ${theme === 'dark' ? 'bg-[#161C21]' : 'bg-white'} relative overflow-hidden group`}>
